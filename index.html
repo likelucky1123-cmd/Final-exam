@@ -1475,7 +1475,7 @@ body.layout-glass .layout-option.active{
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Firebase SDK（使用與專案一致的 10.14.1 相容版） -->
+<!-- Firebase SDK（使用與專案一致的 10.14.1 相容版，並搭配 sw.js SDK_CACHE 秒載） -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -1504,6 +1504,14 @@ const db = firebase.firestore();
 try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
 // 自動偵測 Firestore 長輪詢，降低手機網路或 VPN 環境卡住的機率
 try { db.settings({ experimentalAutoDetectLongPolling: true }); } catch (_) {}
+
+// 僅在使用到 Firestore 時才延遲啟用 IndexedDB 快取，避免拖慢 RTDB 啟動速度
+let fsPersistenceAttempted = false;
+function ensureFirestorePersistence() {
+  if (fsPersistenceAttempted) return;
+  fsPersistenceAttempted = true;
+  try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (_) {}
+}
 
 // =========================================
 // 2. Constants, Helpers & App State
@@ -1560,6 +1568,7 @@ let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
 let selectedDate = todayLocal();
 let editing = null;
 let pendingAvatar = null;
+let avatarReadyPromise = null;
 let deleteConfirmTimer = null;
 let clearSemConfirmTimer = null;
 let toastTimer = null;
@@ -1567,10 +1576,13 @@ let toastTimer = null;
 // 雲端同步狀態
 let storageBackend = "rtdb";
 let syncSessionId = 0;
-let syncFallbackTimer = null;
+let saveDebounceTimer = null;
 let cloudReady = false;
 let localVersion = 0;
 let pendingWrites = 0;
+let optimisticUid = null;
+let optimisticEmail = "";
+let bootedUid = null;
 let syncStatusState = { kind: "idle", text: "尚未連線" };
 
 function cloneDefault() {
@@ -1693,11 +1705,32 @@ function normalizeRemote(raw) {
 function cacheKey(uid) { return `moonlight_cache_${uid}`; }
 function dirtyKey(uid) { return `moonlight_dirty_${uid}`; }
 function backendKey(uid) { return `moonlight_backend_${uid}`; }
+const LAST_USER_KEY = "moonlight_last_user";
+
+function readLastUser() {
+  try {
+    const str = localStorage.getItem(LAST_USER_KEY);
+    const obj = str ? JSON.parse(str) : null;
+    return (obj && typeof obj.uid === "string" && obj.uid) ? obj : null;
+  } catch (_) { return null; }
+}
+
+function writeLastUser(user) {
+  try {
+    if (user && user.uid) {
+      localStorage.setItem(LAST_USER_KEY, JSON.stringify({ uid: user.uid, email: user.email || "" }));
+    }
+  } catch (_) {}
+}
+
+function clearLastUser() {
+  try { localStorage.removeItem(LAST_USER_KEY); } catch (_) {}
+}
 
 function readLocalCache(uid) {
   try {
-    const str = localStorage.getItem(cacheKey(uid));
-    return str ? JSON.parse(str) : null;
+    const raw = localStorage.getItem(cacheKey(uid));
+    return raw ? JSON.parse(raw) : null;
   } catch (_) { return null; }
 }
 
@@ -1757,85 +1790,94 @@ function hideSyncError() {
   if (banner) banner.classList.remove("show");
 }
 
-// 寫入本機並立刻送出雲端同步（零延遲防漏存）
+// 寫入雲端：優先使用目前連線的資料庫，失敗時自動切換另一座資料庫重試
 async function writeToCloud(uid, snapshot) {
-  const payload = { ...snapshot, updatedAt: Date.now() };
-  const raceTimeout = (promise, ms, label) =>
-    Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej({ code: "unavailable", message: label }), ms))]);
-
-  if (storageBackend === "rtdb") {
-    try {
-      await raceTimeout(rtdb.ref(`users/${uid}/planner/main`).set(payload), 2500, "Realtime Database 寫入逾時");
-      savePreferredBackend(uid, "rtdb");
-      return "rtdb";
-    } catch (e) {
-      const code = String((e && e.code) || "");
-      if (code === "PERMISSION_DENIED" || code === "permission-denied" || code === "unavailable") {
-        await raceTimeout(
-          db.collection("users").doc(uid).collection("planner").doc("main")
-            .set({ ...payload, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
-          3000,
-          "Firestore 寫入逾時"
-        );
-        storageBackend = "firestore";
-        savePreferredBackend(uid, "firestore");
-        return "firestore";
-      }
-      throw e;
+  const clean = JSON.parse(JSON.stringify(snapshot));
+  const withTimeout = (p, ms) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej({ code: "unavailable", message: "雲端寫入逾時，資料已暫存於本機。" }), ms))
+  ]);
+  const writeBackend = name => {
+    if (name === "rtdb") {
+      return withTimeout(rtdb.ref(`users/${uid}/planner/main`).set(clean), 5000).then(() => "rtdb");
     }
-  } else {
+    ensureFirestorePersistence();
+    return withTimeout(
+      db.collection("users").doc(uid).collection("planner").doc("main")
+        .set({ ...clean, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
+      5000
+    ).then(() => "firestore");
+  };
+
+  const first = storageBackend === "firestore" ? "firestore" : "rtdb";
+  const second = first === "rtdb" ? "firestore" : "rtdb";
+
+  try {
+    const used = await writeBackend(first);
+    savePreferredBackend(uid, used);
+    return used;
+  } catch (firstErr) {
     try {
-      await raceTimeout(
-        db.collection("users").doc(uid).collection("planner").doc("main")
-          .set({ ...payload, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
-        2500,
-        "Firestore 寫入逾時"
-      );
-      savePreferredBackend(uid, "firestore");
-      return "firestore";
-    } catch (e) {
-      const code = String((e && e.code) || "");
-      if (code === "permission-denied" || code === "unavailable" || code === "not-found" || code === "failed-precondition") {
-        await raceTimeout(rtdb.ref(`users/${uid}/planner/main`).set(payload), 3000, "Realtime Database 寫入逾時");
-        storageBackend = "rtdb";
-        savePreferredBackend(uid, "rtdb");
-        return "rtdb";
-      }
-      throw e;
+      const used = await writeBackend(second);
+      storageBackend = used;
+      savePreferredBackend(uid, used);
+      return used;
+    } catch (_) {
+      throw firstErr;
     }
   }
 }
 
-function saveData() {
-  if (!currentUser) return;
-  const uid = currentUser.uid;
+function saveData(delayMs = 0) {
+  const uid = (currentUser && currentUser.uid) || optimisticUid;
+  if (!uid) return;
   data.updatedAt = Date.now();
   localVersion++;
-  const myVersion = localVersion;
   const snapshot = JSON.parse(JSON.stringify(data));
 
+  // 任何變更都立刻寫入本機快取並標記待同步，確保重整不遺失
   writeLocalCache(uid, snapshot);
   setLocalDirty(uid, true);
-  pendingWrites++;
-  updateSyncStatus("busy", "正在同步…");
 
-  writeToCloud(uid, snapshot)
-    .then(usedBackend => {
-      if (!currentUser || currentUser.uid !== uid) return;
-      pendingWrites = Math.max(0, pendingWrites - 1);
-      if (myVersion >= localVersion) setLocalDirty(uid, false);
-      cloudReady = true;
-      hideSyncError();
-      const label = usedBackend === "rtdb" ? "Realtime Database" : "Firestore";
-      const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-      updateSyncStatus("ok", `已同步（${label} · ${timeStr}）`);
-    })
-    .catch(err => {
-      if (!currentUser || currentUser.uid !== uid) return;
-      pendingWrites = Math.max(0, pendingWrites - 1);
-      console.error("saveData failed:", err);
-      showSyncError(err);
-    });
+  // 若仍在等待登入憑證恢復，先暫存本機，連線完成後會自動補傳
+  if (!currentUser) {
+    updateSyncStatus("busy", "已暫存本機，連線後自動同步…");
+    return;
+  }
+
+  const flushCloudWrite = () => {
+    saveDebounceTimer = null;
+    if (!currentUser || currentUser.uid !== uid) return;
+    const myVersion = localVersion;
+    const latestSnapshot = JSON.parse(JSON.stringify(data));
+    pendingWrites++;
+    updateSyncStatus("busy", "正在同步…");
+
+    writeToCloud(uid, latestSnapshot)
+      .then(usedBackend => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        pendingWrites = Math.max(0, pendingWrites - 1);
+        if (myVersion >= localVersion) setLocalDirty(uid, false);
+        cloudReady = true;
+        hideSyncError();
+        const label = usedBackend === "rtdb" ? "Realtime Database" : "Firestore";
+        const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        updateSyncStatus("ok", `已同步（${label} · ${timeStr}）`);
+      })
+      .catch(err => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        pendingWrites = Math.max(0, pendingWrites - 1);
+        console.error("saveData failed:", err);
+        showSyncError(err);
+      });
+  };
+
+  if (delayMs > 0) {
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = setTimeout(flushCloudWrite, delayMs);
+  } else {
+    clearTimeout(saveDebounceTimer);
+    flushCloudWrite();
+  }
 }
 
 function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writeFn) {
@@ -1879,208 +1921,186 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
   renderAll();
 }
 
-function attachRtdbListener(uid, sessionId, startLocalVer, allowFallback, alreadyInitialized = false) {
-  const ref = rtdb.ref(`users/${uid}/planner/main`);
-  let initialHandled = alreadyInitialized;
-  const writeFn = p => ref.set(p);
+// 單一長連線＋並發備援競速：已有紀錄直接單連線（少一輪探測），首次登入雙邊同時競速
+function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
+  let winner = null;
+  let startedRtdb = false;
+  let startedFs = false;
+  let offRtdb = null;
+  let offFs = null;
+  let altTimer = null;
+  let emptyHoldTimer = null;
+  let emptyCandidate = null;
+  let lastErr = null;
+  let failCount = 0;
+  const bothStartedAtOnce = !preferredBackend;
 
-  clearTimeout(syncFallbackTimer);
-  if (allowFallback && !initialHandled) {
-    syncFallbackTimer = setTimeout(() => {
-      if (sessionId !== syncSessionId || initialHandled || !currentUser || currentUser.uid !== uid) return;
-      ref.off("value", onVal);
-      attachFirestoreListener(uid, sessionId, startLocalVer, false);
-    }, 1500);
+  const cleanupLoser = chosen => {
+    clearTimeout(altTimer);
+    clearTimeout(emptyHoldTimer);
+    if (chosen === "rtdb" && offFs) { offFs(); offFs = null; }
+    if (chosen === "firestore" && offRtdb) { offRtdb(); offRtdb = null; }
+  };
+
+  const lockWinner = (backend, exists, rawVal, writeFn) => {
+    if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+    winner = backend;
+    cleanupLoser(backend);
+    handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writeFn);
+  };
+
+  const handleCandidate = (backend, exists, rawVal, writeFn) => {
+    if (winner) return;
+    // 若尚未記憶資料庫，且先回覆的一方是空資料，先短等 350ms 確認另一邊是否存有舊資料
+    if (bothStartedAtOnce && !exists) {
+      if (!emptyCandidate) {
+        emptyCandidate = { backend, rawVal, writeFn };
+        emptyHoldTimer = setTimeout(() => {
+          lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
+        }, 350);
+        return;
+      }
+      // 兩邊皆空，採用先回覆的那一邊
+      lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
+      return;
+    }
+    lockWinner(backend, exists, rawVal, writeFn);
+  };
+
+  const handleErr = (backend, err) => {
+    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+    if (winner) {
+      if (winner === backend) showSyncError(err);
+      return;
+    }
+    lastErr = err;
+    failCount++;
+    if (emptyCandidate && failCount >= 2) {
+      lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
+      return;
+    }
+    if (!startedRtdb) startBackend("rtdb");
+    else if (!startedFs) startBackend("firestore");
+    else if (failCount >= 2) showSyncError(lastErr || err);
+  };
+
+  const startBackend = backend => {
+    if (backend === "rtdb") {
+      if (startedRtdb) return;
+      startedRtdb = true;
+      const ref = rtdb.ref(`users/${uid}/planner/main`);
+      const writeFn = p => ref.set(JSON.parse(JSON.stringify(p)));
+      const onVal = snap => {
+        if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+        if (!winner) {
+          handleCandidate("rtdb", snap.exists(), snap.val(), writeFn);
+          return;
+        }
+        if (winner !== "rtdb" || !snap.exists() || pendingWrites > 0 || isLocalDirty(uid)) return;
+        const remote = normalizeRemote(snap.val());
+        if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
+        data = remote;
+        ensureLegacyClassesTagged(false);
+        const cleared = checkSemesterExpiry(true);
+        if (!cleared) writeLocalCache(uid, data);
+        cloudReady = true;
+        hideSyncError();
+        const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        updateSyncStatus("ok", `已同步（Realtime Database · ${t}）`);
+        applySettings();
+        renderAll();
+      };
+      const onErr = err => handleErr("rtdb", err);
+      offRtdb = () => { try { ref.off("value", onVal); } catch (_) {} };
+      ref.on("value", onVal, onErr);
+    } else {
+      if (startedFs) return;
+      startedFs = true;
+      ensureFirestorePersistence();
+      const docRef = db.collection("users").doc(uid).collection("planner").doc("main");
+      const writeFn = p => docRef.set({
+        ...JSON.parse(JSON.stringify(p)),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      const unsub = docRef.onSnapshot(s => {
+        if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+        if (!winner) {
+          handleCandidate("firestore", s.exists, s.data(), writeFn);
+          return;
+        }
+        if (winner !== "firestore" || !s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
+        if (pendingWrites > 0 || isLocalDirty(uid)) return;
+        const remote = normalizeRemote(s.data());
+        if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
+        data = remote;
+        ensureLegacyClassesTagged(false);
+        const cleared = checkSemesterExpiry(true);
+        if (!cleared) writeLocalCache(uid, data);
+        cloudReady = true;
+        hideSyncError();
+        const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        updateSyncStatus("ok", `已同步（Firestore · ${t}）`);
+        applySettings();
+        renderAll();
+      }, err => handleErr("firestore", err));
+      offFs = unsub;
+    }
+  };
+
+  if (preferredBackend === "rtdb" || preferredBackend === "firestore") {
+    startBackend(preferredBackend);
+    // 超過 1 秒主連線尚未回應，同步啟動備援資料庫競速，不中斷原連線
+    altTimer = setTimeout(() => {
+      if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+      startBackend(preferredBackend === "rtdb" ? "firestore" : "rtdb");
+    }, 1000);
+  } else {
+    // 首次連線：同時啟動 RTDB 與 Firestore 並發競速
+    startBackend("rtdb");
+    startBackend("firestore");
   }
 
-  const onVal = snap => {
-    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    if (!initialHandled) {
-      initialHandled = true;
-      clearTimeout(syncFallbackTimer);
-      handleInitialSnapshot(uid, "rtdb", snap.exists(), snap.val(), startLocalVer, writeFn);
-      return;
-    }
-    if (!snap.exists() || pendingWrites > 0 || isLocalDirty(uid)) return;
-    const remote = normalizeRemote(snap.val());
-    if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
-    data = remote;
-    ensureLegacyClassesTagged(false);
-    const cleared = checkSemesterExpiry(true);
-    if (!cleared) writeLocalCache(uid, data);
-    cloudReady = true;
-    hideSyncError();
-    const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-    updateSyncStatus("ok", `已同步（Realtime Database · ${t}）`);
-    applySettings();
-    renderAll();
-  };
-
-  const onErr = err => {
-    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    clearTimeout(syncFallbackTimer);
-    if (allowFallback && !initialHandled) {
-      ref.off("value", onVal);
-      attachFirestoreListener(uid, sessionId, startLocalVer, false);
-      return;
-    }
-    showSyncError(err);
-  };
-
-  ref.on("value", onVal, onErr);
   unsubscribe = () => {
-    clearTimeout(syncFallbackTimer);
-    ref.off("value", onVal);
-  };
-}
-
-function attachFirestoreListener(uid, sessionId, startLocalVer, allowFallback, alreadyInitialized = false) {
-  const docRef = db.collection("users").doc(uid).collection("planner").doc("main");
-  let initialHandled = alreadyInitialized;
-  const writeFn = p => docRef.set({ ...p, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-
-  clearTimeout(syncFallbackTimer);
-  if (allowFallback && !initialHandled) {
-    syncFallbackTimer = setTimeout(() => {
-      if (sessionId !== syncSessionId || initialHandled || !currentUser || currentUser.uid !== uid) return;
-      if (typeof unsubscribe === "function") unsubscribe();
-      attachRtdbListener(uid, sessionId, startLocalVer, false);
-    }, 1500);
-  }
-
-  const unsub = docRef.onSnapshot(s => {
-    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    if (!initialHandled) {
-      initialHandled = true;
-      clearTimeout(syncFallbackTimer);
-      handleInitialSnapshot(uid, "firestore", s.exists, s.data(), startLocalVer, writeFn);
-      return;
-    }
-    if (!s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
-    if (pendingWrites > 0 || isLocalDirty(uid)) return;
-    const remote = normalizeRemote(s.data());
-    if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
-    data = remote;
-    ensureLegacyClassesTagged(false);
-    const cleared = checkSemesterExpiry(true);
-    if (!cleared) writeLocalCache(uid, data);
-    cloudReady = true;
-    hideSyncError();
-    const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-    updateSyncStatus("ok", `已同步（Firestore · ${t}）`);
-    applySettings();
-    renderAll();
-  }, err => {
-    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    clearTimeout(syncFallbackTimer);
-    if (allowFallback && !initialHandled) {
-      unsub();
-      attachRtdbListener(uid, sessionId, startLocalVer, false);
-      return;
-    }
-    showSyncError(err);
-  });
-
-  unsubscribe = () => {
-    clearTimeout(syncFallbackTimer);
-    unsub();
+    clearTimeout(altTimer);
+    clearTimeout(emptyHoldTimer);
+    if (offRtdb) { offRtdb(); offRtdb = null; }
+    if (offFs) { offFs(); offFs = null; }
   };
 }
 
 function startSync(user) {
   if (typeof unsubscribe === "function") { unsubscribe(); unsubscribe = null; }
-  clearTimeout(syncFallbackTimer);
   const sessionId = ++syncSessionId;
   currentUser = user;
+  optimisticUid = null;
+  optimisticEmail = "";
   cloudReady = false;
   const uid = user.uid;
+  writeLastUser(user);
 
   try { rtdb.goOnline(); } catch (_) {}
 
-  // 第一時間載入本機快取並立刻渲染（不等網路回傳）
-  const cached = readLocalCache(uid);
-  if (cached) {
-    data = normalizeRemote(cached);
-    ensureLegacyClassesTagged(false);
-    checkSemesterExpiry(false);
-  } else {
-    data = cloneDefault();
+  // 若尚未進行樂觀秒開渲染，立刻載入本機快取並渲染
+  if (bootedUid !== uid) {
+    const cached = readLocalCache(uid);
+    if (cached) {
+      data = normalizeRemote(cached);
+      ensureLegacyClassesTagged(false);
+      checkSemesterExpiry(false);
+    } else {
+      data = cloneDefault();
+    }
+    bootedUid = uid;
+    syncSelectedWeekToCurrent(true);
+    applySettings();
+    renderAll();
   }
-  syncSelectedWeekToCurrent(true);
-  applySettings();
-  renderAll();
   updateSyncStatus("busy", "正在連線至雲端…");
 
   const startLocalVer = localVersion;
   const remembered = readPreferredBackend(uid);
-
-  // 已有偏好的資料庫：直接建立單一長連線，省去雙邊探測時間
-  if (remembered === "rtdb") {
-    storageBackend = "rtdb";
-    attachRtdbListener(uid, sessionId, startLocalVer, true);
-    return;
-  }
-  if (remembered === "firestore") {
-    storageBackend = "firestore";
-    attachFirestoreListener(uid, sessionId, startLocalVer, true);
-    return;
-  }
-
-  // 首次連線：並發競速探測 RTDB 與 Firestore
-  const withTimeout = (p, ms) => Promise.race([
-    p, new Promise((_, rej) => setTimeout(() => rej({ code: "unavailable" }), ms))
-  ]);
-  let settled = false;
-  let lastErr = null;
-  let doneCount = 0;
-  let firstEmpty = null;
-  let emptyWaitTimer = null;
-
-  const finish = (backend, exists, val) => {
-    if (settled || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    settled = true;
-    clearTimeout(emptyWaitTimer);
-    if (backend === "rtdb") {
-      handleInitialSnapshot(uid, "rtdb", exists, val, startLocalVer, p => rtdb.ref(`users/${uid}/planner/main`).set(p));
-      attachRtdbListener(uid, sessionId, startLocalVer, false, true);
-    } else {
-      const docRef = db.collection("users").doc(uid).collection("planner").doc("main");
-      handleInitialSnapshot(uid, "firestore", exists, val, startLocalVer, p => docRef.set({ ...p, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }));
-      attachFirestoreListener(uid, sessionId, startLocalVer, false, true);
-    }
-  };
-
-  const onProbeOk = (backend, exists, val) => {
-    if (settled || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    doneCount++;
-    if (exists) {
-      finish(backend, true, val);
-      return;
-    }
-    if (!firstEmpty) {
-      firstEmpty = { backend, val };
-      emptyWaitTimer = setTimeout(() => finish(firstEmpty.backend, false, firstEmpty.val), 320);
-    }
-    if (doneCount >= 2) finish(firstEmpty.backend, false, firstEmpty.val);
-  };
-
-  const onProbeErr = err => {
-    if (settled || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    lastErr = err;
-    doneCount++;
-    if (doneCount >= 2) {
-      clearTimeout(emptyWaitTimer);
-      if (firstEmpty) finish(firstEmpty.backend, false, firstEmpty.val);
-      else showSyncError(lastErr || { code: "unavailable" });
-    }
-  };
-
-  withTimeout(rtdb.ref(`users/${uid}/planner/main`).once("value"), 1500)
-    .then(s => onProbeOk("rtdb", s.exists(), s.val()))
-    .catch(onProbeErr);
-  withTimeout(db.collection("users").doc(uid).collection("planner").doc("main").get(), 1500)
-    .then(s => onProbeOk("firestore", s.exists, s.data()))
-    .catch(onProbeErr);
+  if (remembered) storageBackend = remembered;
+  attachFastSync(uid, sessionId, startLocalVer, remembered);
 }
 
 // =========================================
@@ -2205,7 +2225,7 @@ function checkSemesterExpiry(allowSave = true) {
   const hadClasses = (data.classes || []).length > 0;
   data.classes = [];
   data.semester.clearedForEnd = metrics.endIso;
-  if (allowSave && currentUser) saveData();
+  if (allowSave && (currentUser || optimisticUid)) saveData();
   if (hadClasses) toast("學期已結束，系統已自動清空課表課程。");
   return true;
 }
@@ -2289,7 +2309,7 @@ function sortTasksByDeadline(list) {
 function getDisplayUserName() {
   const nick = (data.profile && typeof data.profile.nickname === "string") ? data.profile.nickname.trim() : "";
   if (nick) return nick;
-  const email = (currentUser && currentUser.email) ? currentUser.email : "";
+  const email = (currentUser && currentUser.email) ? currentUser.email : optimisticEmail;
   return email ? email.split("@")[0] : "";
 }
 
@@ -2780,11 +2800,13 @@ function closeModal(id) {
   if (id === "semesterModal") resetClearSemBtn();
   if (id === "accountModal") {
     pendingAvatar = null;
+    avatarReadyPromise = null;
     const f = $("avatarFile");
     if (f) f.value = "";
     const fn = $("avatarFileName");
     if (fn) {
       fn.textContent = "尚未選擇新檔案";
+      fn.title = "";
       fn.classList.remove("has-file");
     }
   }
@@ -2971,7 +2993,6 @@ function openSemesterModal() {
   const today = todayLocal();
   const startEl = $("semStartInput");
   const endEl = $("semEndInput");
-  const weeksEl = $("semWeeksInput");
 
   startEl.value = sem.start || today;
   if (sem.end) {
@@ -3095,97 +3116,138 @@ $("semesterForm").onsubmit = e => {
     const c = data.settings.custom || (data.settings.custom = {});
     c[key] = $(id).value;
     applySettings();
-    saveData();
+    // 連續拖曳色盤時節流 180ms 寫入雲端，避免大量請求塞住連線
+    saveData(180);
   });
 });
+
 $("motionSelect").onchange = e => {
   data.settings.motion = e.target.value;
   applySettings();
   saveData();
 };
+
 $("resetColors").onclick = () => {
   data.settings.custom = null;
   applySettings();
   saveData();
-  toast("已重設為預設色票");
+  toast("已重設為所選主題顏色");
 };
 
-// 帳號視窗：選擇圖片只先顯示檔名，按下「儲存資料」才更新頭像與用戶名
+// 個人帳號與頭像上傳（先顯示檔名，按儲存資料才更新右上角頭像）
 $("accountBtn").onclick = () => {
-  $("nickname").value = (data.profile && data.profile.nickname) || "";
-  $("accountEmail").textContent = (currentUser && currentUser.email) || "";
   pendingAvatar = null;
-  $("avatarFile").value = "";
+  avatarReadyPromise = null;
+  $("nickname").value = (data.profile && data.profile.nickname) || "";
+  $("accountEmail").textContent = (currentUser && currentUser.email) || optimisticEmail || "";
+  const fileInput = $("avatarFile");
+  if (fileInput) fileInput.value = "";
   const fn = $("avatarFileName");
-  fn.textContent = "尚未選擇新檔案";
-  fn.classList.remove("has-file");
+  if (fn) {
+    fn.textContent = "尚未選擇新檔案";
+    fn.title = "";
+    fn.classList.remove("has-file");
+  }
   $("accountModal").classList.add("open");
 };
 
-$("avatarPickBtn").onclick = () => $("avatarFile").click();
-
-$("avatarFile").onchange = e => {
-  const file = e.target.files && e.target.files[0];
-  const fn = $("avatarFileName");
-  if (!file) {
-    pendingAvatar = null;
-    fn.textContent = "尚未選擇新檔案";
-    fn.classList.remove("has-file");
-    return;
-  }
-  if (file.size > 4 * 1024 * 1024) {
-    toast("圖片請小於 4 MB");
-    e.target.value = "";
-    pendingAvatar = null;
-    fn.textContent = "尚未選擇新檔案";
-    fn.classList.remove("has-file");
-    return;
-  }
-  fn.textContent = file.name;
-  fn.title = file.name;
-  fn.classList.add("has-file");
-
-  const reader = new FileReader();
-  reader.onerror = () => toast("讀取圖片失敗，請重試");
-  reader.onload = () => {
-    const img = new Image();
-    img.onerror = () => toast("無法解析此圖片格式");
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const maxSize = 256;
-      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      pendingAvatar = canvas.toDataURL("image/jpeg", 0.78);
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
+$("avatarPickBtn").onclick = () => {
+  const fileInput = $("avatarFile");
+  if (fileInput) fileInput.click();
 };
 
-$("saveAccount").onclick = () => {
+$("avatarFile").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  const fn = $("avatarFileName");
+  if (!f) {
+    pendingAvatar = null;
+    avatarReadyPromise = null;
+    if (fn) {
+      fn.textContent = "尚未選擇新檔案";
+      fn.title = "";
+      fn.classList.remove("has-file");
+    }
+    return;
+  }
+  if (f.size > 3 * 1024 * 1024) {
+    toast("圖片請小於 3 MB");
+    e.target.value = "";
+    pendingAvatar = null;
+    avatarReadyPromise = null;
+    if (fn) {
+      fn.textContent = "尚未選擇新檔案";
+      fn.title = "";
+      fn.classList.remove("has-file");
+    }
+    return;
+  }
+  if (fn) {
+    fn.textContent = f.name;
+    fn.title = f.name;
+    fn.classList.add("has-file");
+  }
+
+  avatarReadyPromise = new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingAvatar = canvas.toDataURL("image/jpeg", 0.75);
+        } catch (_) {
+          pendingAvatar = null;
+          toast("圖片處理失敗，請改選其他圖片");
+        }
+        resolve(pendingAvatar);
+      };
+      img.onerror = () => {
+        pendingAvatar = null;
+        toast("圖片讀取失敗，請改選其他圖片");
+        if (fn) {
+          fn.textContent = "尚未選擇新檔案";
+          fn.title = "";
+          fn.classList.remove("has-file");
+        }
+        resolve(null);
+      };
+      img.src = reader.result;
+    };
+    reader.onerror = () => {
+      pendingAvatar = null;
+      toast("圖片讀取失敗，請重試");
+      resolve(null);
+    };
+    reader.readAsDataURL(f);
+  });
+};
+
+$("saveAccount").onclick = async () => {
+  if (avatarReadyPromise) {
+    try { await avatarReadyPromise; } catch (_) {}
+  }
+  data.profile = data.profile || {};
   data.profile.nickname = $("nickname").value.trim();
-  if (pendingAvatar) data.profile.avatar = pendingAvatar;
-  pendingAvatar = null;
-  saveData();
+  if (pendingAvatar) {
+    data.profile.avatar = pendingAvatar;
+  }
   updateAccountButton();
+  saveData();
   closeModal("accountModal");
   toast("個人資料已儲存");
 };
 
-$("logoutBtn").onclick = () => {
-  closeModal("accountModal");
-  auth.signOut();
-};
-
-// 點擊背景或按 Esc 關閉彈窗
-document.querySelectorAll(".modal-backdrop").forEach(bd => {
-  bd.addEventListener("click", e => {
-    if (e.target === bd) closeModal(bd.id);
+// 點擊彈窗遮罩或按 Esc 鍵即可關閉彈窗
+document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+  backdrop.addEventListener("click", e => {
+    if (e.target === backdrop) closeModal(backdrop.id);
   });
 });
-window.addEventListener("keydown", e => {
+document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     document.querySelectorAll(".modal-backdrop.open").forEach(m => closeModal(m.id));
   }
@@ -3217,9 +3279,21 @@ function authError(e) {
 
 $("authForm").onsubmit = e => {
   e.preventDefault();
+  const email = $("authEmail").value.trim();
+  const pwd = $("authPassword").value;
+  if (!email || !pwd) {
+    $("authMessage").textContent = "請輸入電子郵件與密碼。";
+    return;
+  }
   $("authMessage").textContent = "正在登入…";
-  auth.signInWithEmailAndPassword($("authEmail").value.trim(), $("authPassword").value)
+  auth.signInWithEmailAndPassword(email, pwd)
     .catch(err => { $("authMessage").textContent = authError(err); });
+};
+
+$("logoutBtn").onclick = () => {
+  closeModal("accountModal");
+  clearLastUser();
+  auth.signOut();
 };
 
 $("registerBtn").onclick = () => {
@@ -3240,6 +3314,27 @@ $("registerBtn").onclick = () => {
 updateHeaderDate();
 renderNav();
 
+// 樂觀秒開：若本機已有上次登入帳號與快取，不等 Firebase Auth 驗證即可先顯示主畫面並預熱 RTDB 連線
+const cachedLastUser = readLastUser();
+if (cachedLastUser) {
+  const cachedData = readLocalCache(cachedLastUser.uid);
+  if (cachedData) {
+    try { rtdb.goOnline(); } catch (_) {}
+    optimisticUid = cachedLastUser.uid;
+    optimisticEmail = cachedLastUser.email || "";
+    bootedUid = cachedLastUser.uid;
+    data = normalizeRemote(cachedData);
+    ensureLegacyClassesTagged(false);
+    checkSemesterExpiry(false);
+    syncSelectedWeekToCurrent(true);
+    $("authScreen").style.display = "none";
+    $("mainApp").style.display = "block";
+    applySettings();
+    renderAll();
+    updateSyncStatus("busy", "正在連線至雲端…");
+  }
+}
+
 auth.onAuthStateChanged(user => {
   if (user) {
     $("authScreen").style.display = "none";
@@ -3247,10 +3342,21 @@ auth.onAuthStateChanged(user => {
     startSync(user);
   } else {
     if (typeof unsubscribe === "function") { unsubscribe(); unsubscribe = null; }
-    clearTimeout(syncFallbackTimer);
+    clearTimeout(saveDebounceTimer);
+    clearLastUser();
     currentUser = null;
+    optimisticUid = null;
+    optimisticEmail = "";
+    bootedUid = null;
+    localVersion = 0;
+    pendingWrites = 0;
+    selectedWeek = null;
+    storageBackend = "rtdb";
     cloudReady = false;
     data = cloneDefault();
+    hideSyncError();
+    updateSyncStatus("idle", "尚未連線");
+    updateAccountButton();
     $("mainApp").style.display = "none";
     $("authScreen").style.display = "block";
     $("authMessage").textContent = "使用電子郵件與密碼登入，資料會安全保存在你的帳號中。";
@@ -3272,6 +3378,7 @@ window.addEventListener("pageshow", () => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && currentUser) {
     updateHeaderDate();
+    try { rtdb.goOnline(); } catch (_) {}
     if (checkSemesterExpiry(true)) renderAll();
   }
 });
