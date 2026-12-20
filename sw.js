@@ -1,5 +1,5 @@
 // 更新快取版本號，確保瀏覽器會自動切換至最新版檔案
-const CACHE = "moonlight-v2.1.2-fast-cloud";
+const CACHE = "moonlight-v2.1.3-fast-cloud";
 // 獨立快取固定版本的 Firebase SDK 檔案，大幅縮短每次開啟時的雲端初始化時間
 const SDK_CACHE = "moonlight-sdk-v10.14.1";
 
@@ -8,7 +8,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./IMG_9402.jpeg"
+  "./IMG_9851.jpeg"
 ];
 
 // 安裝階段：逐一嘗試快取核心檔案並立即接管
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (event) => {
   // 其他跨網域請求（Firebase Auth / Realtime DB / Firestore / 字體）直接放行，不經快取干擾
   if (url.origin !== self.location.origin) return;
 
-  // HTML 導覽頁面：快速網路競速（有快取且超過 250ms 先秒開快取，無快取則等待網路，同時背景更新最新版）
+  // HTML 導覽頁面：極速網路競速（有快取且超過 150ms 先秒開快取，無快取則等待網路，同時背景更新最新版）
   if (req.mode === "navigate") {
     const networkFetch = fetch(req).then((response) => {
       if (response && response.ok) {
@@ -84,7 +84,7 @@ self.addEventListener("fetch", (event) => {
         caches.match("./index.html").then((hit) => {
           if (hit) resolve(hit);
         });
-      }, 250);
+      }, 150);
     });
 
     event.respondWith(
