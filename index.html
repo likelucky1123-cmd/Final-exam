@@ -35,14 +35,14 @@
   --surface:#fffdf9;
   --surface2:#ebe4da;
   --text:#514a43;
-  --muted:#8f8479;
+  --muted:#91877c;
   --accent:#9b8874;
   --accentText:#fff;
-  --line:#e5ddd3;
+  --line:#e8e0d6;
   --danger:#b25852;
   --warn:#a96c2c;
   --ok:#4d7a5b;
-  --shadow:0 10px 30px rgba(70,56,40,.065),0 1px 3px rgba(70,56,40,.04);
+  --shadow:0 12px 34px rgba(80,65,48,.07);
   --radius:22px;
   --motion:260ms;
   --tab-active-bg:color-mix(in srgb,var(--accent) 22%,var(--surface));
@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   outline-offset:2px;
 }
 
-/* 輕玻璃質感專用背景光暈（固定於底層，捲動時保持景深） */
+/* 輕玻璃質感專用背景光暈 */
 .glass-bg-orb{
   display:none;
   position:fixed;
@@ -82,9 +82,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 body.layout-glass .glass-bg-orb{display:block}
 
 .app{
-  max-width:1160px;
+  max-width:1180px;
   margin:0 auto;
-  padding:20px 24px calc(112px + env(safe-area-inset-bottom));
+  padding:22px 24px calc(110px + env(safe-area-inset-bottom));
   transition:all var(--motion);
 }
 
@@ -95,31 +95,30 @@ body.layout-glass .glass-bg-orb{display:block}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
-  margin-bottom:22px;
+  gap:14px;
+  margin-bottom:26px;
 }
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .moonmark{
-  width:40px;height:40px;
-  border-radius:14px;
+  width:42px;height:42px;
+  border-radius:15px;
   background:var(--surface2);
-  border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
   display:grid;place-items:center;
-  font-size:19px;
+  font-size:21px;
   flex-shrink:0;
 }
-.brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:600;line-height:1.15}
+.brand h1{font-size:20px;letter-spacing:.04em;margin:0;font-weight:600;line-height:1.15}
 .brand small{
   display:block;
   color:var(--muted);
   font-size:11px;
-  letter-spacing:.1em;
+  letter-spacing:.14em;
   margin-top:2px;
   white-space:nowrap;
 }
 #mainApp:not(.home-active) .brand small{display:none}
 
-.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.top-actions{display:flex;gap:9px;align-items:center;flex-shrink:0}
 .header-date{
   display:inline-flex;
   align-items:center;
@@ -188,7 +187,7 @@ body.layout-glass .glass-bg-orb{display:block}
 .account-trigger.no-name{padding:0;width:40px;justify-content:center}
 .account-trigger.no-name .account-avatar{width:38px;height:38px;min-width:38px;flex:0 0 38px}
 
-/* 同步診斷提示列 */
+/* 同步診斷提示列（僅在連線異常時顯示） */
 .sync-banner{
   display:none;
   align-items:center;
@@ -210,20 +209,20 @@ body.layout-glass .glass-bg-orb{display:block}
 .sync-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 
 /* =========================================
-   3. Greeting, Pages, Grid & Stats
+   3. Greeting, Pages, Grid & Stats (Original Home Look)
    ========================================= */
-.greeting{margin:2px 0 22px}
+.greeting{margin:0 0 20px}
 .eyebrow{
   font-size:11px;
-  letter-spacing:.14em;
+  letter-spacing:.16em;
   color:var(--muted);
   text-transform:uppercase;
 }
 .greeting h2{
   font-size:clamp(26px,4vw,36px);
-  margin:6px 0 6px;
+  margin:6px 0;
   font-weight:600;
-  letter-spacing:-.03em;
+  letter-spacing:-.04em;
   line-height:1.2;
 }
 .greeting p{margin:0;color:var(--muted);font-size:14px}
@@ -232,7 +231,7 @@ body.layout-glass .glass-bg-orb{display:block}
 .page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .span-8{grid-column:span 8}
 .span-6{grid-column:span 6}
 .span-4{grid-column:span 4}
@@ -246,72 +245,34 @@ body.layout-glass .glass-bg-orb{display:block}
   box-shadow:var(--shadow);
   transition:background var(--motion),border-color var(--motion),box-shadow var(--motion);
 }
-.card-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:14px;
-}
-.card-head h3,.card h3{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:600}
+.card .section-head{margin:0 0 14px}
+.card .section-head h3{margin:0;font-size:15px;font-weight:600}
 
 .section-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  margin:2px 0 16px;
+  margin:4px 0 17px;
 }
-.section-head h2{margin:0;font-size:23px;font-weight:600;letter-spacing:-.02em}
+.section-head h2{margin:0;font-size:25px;font-weight:600;letter-spacing:-.02em}
 
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stat{
   background:var(--surface2);
-  border-radius:16px;
-  padding:15px 14px;
+  border-radius:17px;
+  padding:15px;
   transition:background var(--motion),border-color var(--motion);
 }
 .stat strong{
-  font-size:28px;
+  font-size:27px;
   display:block;
   font-weight:600;
-  line-height:1.15;
+  line-height:1.2;
   font-variant-numeric:tabular-nums;
 }
-.stat span{font-size:12px;color:var(--muted);display:block;margin-top:4px}
-
-/* 首頁快速新增操作列 */
-.quick-actions{display:flex;flex-direction:column;gap:9px}
-.quick-btn{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:100%;
-  padding:11px 13px;
-  border-radius:13px;
-  border:1px solid var(--line);
-  background:var(--bg);
-  color:var(--text);
-  font-size:13.5px;
-  font-weight:500;
-  text-align:left;
-  transition:background .16s ease,border-color .16s ease,transform .12s ease;
-}
-.quick-btn:hover{
-  background:var(--surface2);
-  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
-}
-.quick-btn:active{transform:scale(.98)}
-.quick-btn .q-ico{
-  width:28px;height:28px;
-  border-radius:9px;
-  background:color-mix(in srgb,var(--accent) 18%,var(--surface));
-  color:var(--text);
-  display:grid;place-items:center;
-  font-size:14px;
-  flex-shrink:0;
-}
-.quick-btn .q-arrow{margin-left:auto;color:var(--muted);font-size:15px}
+.stat span{font-size:12px;color:var(--muted)}
 
 /* =========================================
    4. Unified Buttons, Tabs & Controls
@@ -321,13 +282,13 @@ body.layout-glass .glass-bg-orb{display:block}
   align-items:center;
   justify-content:center;
   gap:6px;
-  height:38px;
-  padding:0 16px;
-  border:1px solid var(--accent);
-  border-radius:12px;
+  min-height:38px;
+  padding:9px 15px;
+  border:1px solid transparent;
+  border-radius:13px;
   background:var(--accent);
   color:var(--accentText);
-  font-size:13.5px;
+  font-size:14px;
   font-weight:600;
   white-space:nowrap;
   transition:filter .15s ease,background .16s ease,border-color .16s ease,transform .12s ease;
@@ -335,14 +296,13 @@ body.layout-glass .glass-bg-orb{display:block}
 .btn:hover{filter:brightness(1.04)}
 .btn:active{transform:scale(.97)}
 .btn.secondary{
-  background:var(--surface);
+  background:var(--surface2);
   color:var(--text);
-  border-color:var(--line);
+  border:1px solid var(--line);
 }
 .btn.secondary:hover{
-  background:var(--surface2);
+  filter:brightness(.97);
   border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
-  filter:none;
 }
 .btn.danger{
   background:var(--danger);
@@ -355,9 +315,9 @@ body.layout-glass .glass-bg-orb{display:block}
   box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 24%,transparent);
 }
 .btn.smallbtn{
-  height:32px;
-  padding:0 12px;
-  border-radius:10px;
+  min-height:32px;
+  padding:6px 12px;
+  border-radius:11px;
   font-size:12px;
   font-weight:500;
 }
@@ -384,18 +344,18 @@ body.layout-glass .glass-bg-orb{display:block}
 .icon-btn:active{transform:scale(.93)}
 
 /* 頁籤按鈕：高對比深色文字搭配淡色強調底，避免白字吃色 */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  height:36px;
-  padding:0 15px;
+  min-height:35px;
+  padding:7px 14px;
   border-radius:999px;
   border:1px solid var(--line);
   background:var(--surface);
   color:var(--muted);
-  font-size:13px;
+  font-size:12.5px;
   font-weight:500;
   white-space:nowrap;
   transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;
@@ -420,6 +380,9 @@ body.layout-glass .glass-bg-orb{display:block}
   font-variant-numeric:tabular-nums;
 }
 
+/* 設定頁直排頁籤按鈕 */
+.stack > .tab{width:100%}
+
 /* 待辦頁籤：只保留「作業 / 報告 / 考試」三個整齊按鈕 */
 #page-tasks .tabs{
   display:inline-flex;
@@ -428,7 +391,7 @@ body.layout-glass .glass-bg-orb{display:block}
   flex-wrap:nowrap;
   max-width:100%;
 }
-#page-tasks .tabs .tab{min-width:92px;padding:0 16px}
+#page-tasks .tabs .tab{min-width:92px;padding:7px 16px}
 
 /* =========================================
    5. Lists, Task Badges & Countdown
@@ -441,32 +404,31 @@ body.layout-glass .glass-bg-orb{display:block}
 
 .item{
   display:flex;
-  align-items:flex-start;
+  align-items:center;
   gap:11px;
-  padding:13px 0;
+  padding:12px 0;
   border-bottom:1px solid var(--line);
 }
-.item:last-child{border-bottom:0;padding-bottom:2px}
-.item:first-child{padding-top:2px}
-.item-main{flex:1;min-width:0;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item-main{flex:1;min-width:0}
+.item-main[onclick]{cursor:pointer}
 .item-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.item-title{font-size:14.5px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.item-title{font-size:14px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .item-meta{
   display:flex;
   align-items:center;
   gap:6px;
   flex-wrap:wrap;
-  font-size:12px;
+  font-size:11.5px;
   color:var(--muted);
-  margin-top:5px;
-  line-height:1.4;
+  margin-top:4px;
+  line-height:1.35;
 }
-.item-note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+.item-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
 .check{
   appearance:auto;
   accent-color:var(--accent);
-  width:18px;height:18px;
-  margin-top:2px;
+  width:17px;height:17px;
   cursor:pointer;
   flex-shrink:0;
 }
@@ -531,7 +493,7 @@ body.layout-glass .glass-bg-orb{display:block}
 }
 
 .empty{
-  padding:28px 12px;
+  padding:25px 10px;
   text-align:center;
   color:var(--muted);
   font-size:13px;
@@ -683,7 +645,7 @@ body.layout-glass .glass-bg-orb{display:block}
 .weekday-tab{
   width:100%;
   min-width:0;
-  padding:0 6px;
+  padding:7px 6px;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -692,37 +654,32 @@ body.layout-glass .glass-bg-orb{display:block}
 .weekday-tab .day-full{display:inline}
 
 /* =========================================
-   7. Calendar, Settings & Forms
+   7. Calendar, Settings & Forms (Restored Original)
    ========================================= */
 .calendar-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  margin-bottom:12px;
+  margin-bottom:13px;
 }
 .calendar-head strong{font-size:15px;font-weight:600}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.weekday,.day{font-size:12px;text-align:center;padding:8px 0}
-.weekday{color:var(--muted);font-weight:500}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday,.day{font-size:12px;text-align:center;padding:9px 0}
+.weekday{color:var(--muted)}
 .day{
-  border:1px solid transparent;
+  border:0;
   border-radius:12px;
   background:transparent;
   color:var(--text);
   position:relative;
-  min-height:38px;
+  min-height:39px;
   font-variant-numeric:tabular-nums;
-  transition:background .15s ease,border-color .15s ease;
+  transition:background .15s ease,color .15s ease;
 }
-.day:hover:not(.muted-day){background:var(--surface2)}
-.day.muted-day{opacity:.25;pointer-events:none}
+.day:hover:not(.muted-day):not(.selected){background:var(--surface2)}
+.day.muted-day{opacity:.35;pointer-events:none}
 .day.today{background:var(--surface2);font-weight:700}
-.day.selected{
-  background:var(--tab-active-bg);
-  border-color:var(--tab-active-border);
-  color:var(--text);
-  font-weight:700;
-}
+.day.selected{background:var(--accent);color:var(--accentText)}
 .day.has-event:after{
   content:"";
   width:4px;height:4px;
@@ -731,6 +688,7 @@ body.layout-glass .glass-bg-orb{display:block}
   position:absolute;
   bottom:4px;left:calc(50% - 2px);
 }
+.day.selected.has-event:after{background:var(--accentText)}
 
 input,textarea,select{
   width:100%;
@@ -738,97 +696,22 @@ input,textarea,select{
   background:var(--bg);
   color:var(--text);
   border-radius:12px;
-  padding:10px 12px;
-  font-size:14px;
+  padding:11px 12px;
   transition:border-color .15s ease,background var(--motion);
 }
-input[type="color"]{padding:3px;height:36px;width:54px;cursor:pointer;border-radius:10px}
-textarea{min-height:84px;resize:vertical}
-label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:500}
+input[type="color"]{
+  height:44px;
+  padding:5px 7px;
+  cursor:pointer;
+}
+textarea{min-height:86px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .field{margin-bottom:13px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
-.choice-card{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:11px 12px;
-  border-radius:14px;
-  border:1px solid var(--line);
-  background:var(--bg);
-  color:var(--text);
-  font-size:13px;
-  font-weight:500;
-  text-align:left;
-  transition:background .15s ease,border-color .15s ease;
-}
-.choice-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.choice-card.active{
-  background:var(--tab-active-bg);
-  border-color:var(--tab-active-border);
-  font-weight:600;
-}
-.theme-dot{
-  width:20px;height:20px;
-  border-radius:50%;
-  border:1px solid rgba(0,0,0,.14);
-  flex-shrink:0;
-}
-.layout-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.layout-option{
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-  width:100%;
-  padding:11px 13px;
-  border-radius:14px;
-  border:1px solid var(--line);
-  background:var(--bg);
-  color:var(--text);
-  text-align:left;
-  transition:background .15s ease,border-color .15s ease;
-}
-.layout-option strong{font-size:13.5px;font-weight:600}
-.layout-option span{font-size:11.5px;color:var(--muted)}
-.layout-option.active{
-  background:var(--tab-active-bg);
-  border-color:var(--tab-active-border);
-}
-.color-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:10px 0;
-  border-bottom:1px solid var(--line);
-}
-.color-row:last-of-type{border-bottom:0}
-.color-row label{margin:0;color:var(--text);font-size:13px}
-.setting-block{padding:14px 0;border-top:1px solid var(--line)}
-.sync-status-box{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:11px 13px;
-  border-radius:13px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  font-size:12px;
-  color:var(--muted);
-  flex-wrap:wrap;
-}
-.sync-dot{
-  display:inline-block;
-  width:7px;height:7px;
-  border-radius:50%;
-  background:var(--muted);
-  margin-right:6px;
-  vertical-align:middle;
-}
-.sync-dot.ok{background:var(--ok)}
-.sync-dot.err{background:var(--danger)}
-.sync-dot.busy{background:var(--warn)}
+.setting-block{padding:15px 0;border-bottom:1px solid var(--line)}
+.setting-block:last-child{border-bottom:0}
+#resetColors{margin-top:14px}
 
 /* 頭像檔案選擇列 */
 .file-picker-row{
@@ -858,24 +741,24 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight
    8. Distinct Layout Styles (3 Real Structures)
    ========================================= */
 
-/* (A) 簡約卡片式：整齊 12 欄卡片網格、充裕留白與柔和陰影 */
+/* (A) 簡約卡片式：整齊 12 欄卡片網格、留白與柔和陰影 */
 body.layout-minimal .card{
-  border-radius:24px;
-  box-shadow:0 12px 32px rgba(68,54,38,.075),0 2px 5px rgba(68,54,38,.03);
+  border-radius:22px;
+  box-shadow:var(--shadow);
 }
 
-/* (B) 手帳編輯式：雜誌分欄、細線分隔、襯線編輯層次 */
+/* (B) 手帳編輯式：雜誌分欄、細線分隔、編輯式文字層次 */
 body.layout-editorial .grid{
   grid-template-columns:repeat(6,minmax(0,1fr));
-  column-gap:30px;
-  row-gap:8px;
+  column-gap:26px;
+  row-gap:10px;
 }
 body.layout-editorial .span-8{grid-column:span 4}
 body.layout-editorial .span-6{grid-column:span 3}
 body.layout-editorial .span-4{grid-column:span 2}
 body.layout-editorial .span-12{grid-column:span 6}
 body.layout-editorial .greeting h2,
-body.layout-editorial .section-head h2,
+body.layout-editorial .page > .section-head h2,
 body.layout-editorial .card h3,
 body.layout-editorial .calendar-head strong{
   font-family:"Noto Serif TC",Georgia,serif;
@@ -885,8 +768,8 @@ body.layout-editorial .greeting{
   padding-bottom:18px;
   border-bottom:1px solid var(--line);
 }
-body.layout-editorial .section-head{
-  padding-bottom:11px;
+body.layout-editorial .page > .section-head{
+  padding-bottom:12px;
   border-bottom:1px solid var(--line);
 }
 body.layout-editorial .card,
@@ -896,7 +779,7 @@ body.layout-editorial .semester-banner{
   border-top:1px solid var(--line);
   border-radius:0;
   box-shadow:none;
-  padding:22px 6px 24px;
+  padding:22px 8px;
 }
 body.layout-editorial .week-switcher{
   background:transparent;
@@ -914,16 +797,10 @@ body.layout-editorial .stat{
   background:transparent;
   border-radius:0;
   border-left:2px solid var(--accent);
-  padding:6px 14px;
+  padding:8px 12px;
 }
 body.layout-editorial .stat strong{font-family:"Noto Serif TC",Georgia,serif}
 body.layout-editorial .item{border-bottom:1px dashed var(--line)}
-body.layout-editorial .quick-btn,
-body.layout-editorial .choice-card,
-body.layout-editorial .layout-option{
-  background:transparent;
-  border-radius:4px;
-}
 body.layout-editorial .tab{border-radius:6px;background:transparent}
 @media(min-width:761px){
   body.layout-editorial #page-home .span-4{
@@ -940,37 +817,37 @@ body.layout-editorial .tab{border-radius:6px;background:transparent}
   }
 }
 
-/* (C) 輕玻璃質感：半透明毛玻璃卡片、背景模糊與柔和光影 */
+/* (C) 輕玻璃質感：半透明毛玻璃卡片、模糊背景與柔和光影 */
 body.layout-glass .card,
 body.layout-glass .semester-banner,
 body.layout-glass .week-switcher,
 body.layout-glass .modal,
 body.layout-glass .nav-inner{
-  background:color-mix(in srgb,var(--surface) 60%,transparent);
+  background:color-mix(in srgb,var(--surface) 64%,transparent);
   border:1px solid color-mix(in srgb,#ffffff 46%,var(--line));
-  backdrop-filter:blur(22px) saturate(145%);
-  -webkit-backdrop-filter:blur(22px) saturate(145%);
-  box-shadow:0 16px 40px color-mix(in srgb,var(--text) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.32);
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 16px 40px color-mix(in srgb,var(--text) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
 }
 body.layout-glass .card,
 body.layout-glass .semester-banner{border-radius:26px}
 body.layout-glass .stat,
-body.layout-glass .quick-btn,
-body.layout-glass .choice-card,
-body.layout-glass .layout-option,
 body.layout-glass .tab,
 body.layout-glass .header-date,
 body.layout-glass .account-trigger,
 body.layout-glass input,
 body.layout-glass textarea,
 body.layout-glass select{
-  background:color-mix(in srgb,var(--surface) 52%,transparent);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--surface) 54%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
 }
-body.layout-glass .tab.active,
-body.layout-glass .choice-card.active,
-body.layout-glass .layout-option.active{
+body.layout-glass .btn.secondary{
+  background:color-mix(in srgb,var(--surface2) 60%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+body.layout-glass .tab.active{
   background:color-mix(in srgb,var(--accent) 26%,color-mix(in srgb,var(--surface) 62%,transparent));
   border-color:var(--tab-active-border);
 }
@@ -982,7 +859,7 @@ body.layout-glass .layout-option.active{
   position:fixed;
   z-index:40;
   bottom:0;left:0;right:0;
-  padding:8px 14px calc(10px + env(safe-area-inset-bottom));
+  padding:9px 14px calc(10px + env(safe-area-inset-bottom));
   display:flex;
   justify-content:center;
   pointer-events:none;
@@ -992,13 +869,13 @@ body.layout-glass .layout-option.active{
   display:flex;
   align-items:center;
   gap:5px;
-  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
   border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
   border-radius:23px;
   padding:6px;
-  width:min(calc(100% - 4px),500px);
-  min-height:66px;
-  box-shadow:0 10px 30px rgba(45,36,26,.14);
+  width:min(calc(100% - 4px),520px);
+  min-height:68px;
+  box-shadow:0 9px 28px rgba(50,40,30,.14);
   justify-content:space-between;
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
@@ -1010,13 +887,13 @@ body.layout-glass .layout-option.active{
   background:transparent;
   color:var(--muted);
   padding:0;
-  border-radius:16px;
+  border-radius:17px;
   display:grid;
   place-items:center;
   flex:1 1 0;
   min-width:0;
-  height:52px;
-  transition:background .18s ease,color .18s ease,transform .15s ease;
+  height:54px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
 }
 .nav-link svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
 .nav-link.active{
@@ -1024,7 +901,7 @@ body.layout-glass .layout-option.active{
   color:var(--text);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
 }
-.nav-link.active svg{transform:translateY(-1px);stroke-width:2.1}
+.nav-link.active svg{transform:translateY(-1px);stroke-width:2.15}
 .nav-link.active:after{
   content:"";
   position:absolute;
@@ -1039,7 +916,7 @@ body.layout-glass .layout-option.active{
   display:none;
   position:fixed;
   inset:0;
-  background:rgba(28,24,20,.38);
+  background:rgba(35,30,25,.35);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
   z-index:60;
@@ -1049,33 +926,33 @@ body.layout-glass .layout-option.active{
 }
 .modal-backdrop.open{display:flex}
 .modal{
-  width:min(540px,100%);
+  width:min(560px,100%);
   max-height:90vh;
   overflow:auto;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:24px;
   padding:22px;
-  box-shadow:0 24px 70px rgba(0,0,0,.22);
+  box-shadow:0 20px 70px rgba(0,0,0,.2);
 }
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.modal-head h3{margin:0;font-size:18px;font-weight:600}
+.modal-head h3{margin:0;font-size:19px;font-weight:600}
 .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 
 .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-.auth-wrap{max-width:430px;margin:8vh auto;padding:20px}
-.auth-wrap .card{padding:26px}
+.auth-wrap{max-width:440px;margin:8vh auto;padding:25px}
+.auth-wrap .card{padding:25px}
 .toast{
   position:fixed;
-  bottom:calc(88px + env(safe-area-inset-bottom));
+  bottom:calc(90px + env(safe-area-inset-bottom));
   left:50%;
   transform:translateX(-50%);
   z-index:90;
   background:var(--text);
   color:var(--surface);
-  padding:10px 18px;
-  border-radius:999px;
-  font-size:12.5px;
+  padding:10px 16px;
+  border-radius:99px;
+  font-size:12px;
   font-weight:500;
   white-space:nowrap;
   max-width:calc(100vw - 32px);
@@ -1092,22 +969,24 @@ body.layout-glass .layout-option.active{
    10. Responsive Adjustments
    ========================================= */
 @media(min-width:761px) and (max-width:980px){
-  .weekday-tab{font-size:11.5px;padding:0 3px}
+  .weekday-tab{font-size:11.5px;padding:7px 3px}
 }
 @media(max-width:760px){
-  .app{padding:16px 14px calc(106px + env(safe-area-inset-bottom))}
-  .topbar{margin-bottom:18px}
-  .grid{gap:12px}
+  .app{padding:16px 15px calc(104px + env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:22px}
+  .grid{gap:11px}
   .span-8,.span-6,.span-4,.span-12{grid-column:span 12}
-  body.layout-editorial .grid{column-gap:0}
+  body.layout-editorial .grid{column-gap:0;row-gap:6px}
   body.layout-editorial .span-8,
   body.layout-editorial .span-6,
   body.layout-editorial .span-4,
   body.layout-editorial .span-12{grid-column:span 6}
+  body.layout-editorial .card{padding:16px 4px 20px}
   .card{padding:16px}
+  .greeting h2{font-size:28px}
   .stats{gap:8px}
   .stat{padding:12px 10px}
-  .stat strong{font-size:23px}
+  .stat strong{font-size:24px}
 
   .account-trigger{
     height:36px;
@@ -1126,12 +1005,12 @@ body.layout-glass .layout-option.active{
     width:100%;
     gap:6px;
   }
-  #page-tasks .tabs .tab{min-width:0;width:100%;padding:0 8px}
+  #page-tasks .tabs .tab{min-width:0;width:100%;padding:7px 8px}
 
   #weekdayTabs{gap:4px}
   .weekday-tab{
-    height:34px;
-    padding:0 2px;
+    min-height:34px;
+    padding:6px 2px;
     font-size:11.5px;
     letter-spacing:-.01em;
   }
@@ -1141,14 +1020,13 @@ body.layout-glass .layout-option.active{
   .week-switcher{padding:8px;gap:8px}
   .week-select{flex:1 1 auto;min-width:104px}
   .week-switcher-actions{width:100%;justify-content:flex-end}
-  .choice-grid{grid-template-columns:1fr 1fr}
   .nav-bottom{padding-left:10px;padding-right:10px}
-  .nav-inner{width:100%;min-height:64px}
-  .nav-link{height:50px}
+  .nav-inner{width:100%;min-height:66px;gap:4px;padding:6px}
+  .nav-link{height:52px}
 }
 @media(max-width:390px){
   #weekdayTabs{gap:3px}
-  .weekday-tab{font-size:10.5px;padding:0 1px}
+  .weekday-tab{font-size:10.5px;padding:6px 1px}
   .account-name{max-width:64px}
   .form-grid{grid-template-columns:1fr}
 }
@@ -1167,8 +1045,8 @@ body.layout-glass .layout-option.active{
       <div class="moonmark">☾</div>
       <div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div>
     </div>
-    <h2 style="margin:0 0 6px;font-size:22px">歡迎回來</h2>
-    <p class="muted small" style="margin:0 0 18px">登入後即可即時同步你的課表、作業與行程。</p>
+    <h2 style="margin:0 0 7px">歡迎回來</h2>
+    <p class="muted small" style="margin:0 0 16px">登入後即可同步你的行事曆與個人設定。</p>
     <form id="authForm">
       <div class="field">
         <label for="authEmail">電子郵件</label>
@@ -1178,19 +1056,19 @@ body.layout-glass .layout-option.active{
         <label for="authPassword">密碼</label>
         <input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元" required>
       </div>
-      <div class="row" style="margin-top:6px">
+      <div class="row">
         <button class="btn" type="submit" id="loginBtn">登入</button>
         <button class="btn secondary" type="button" id="registerBtn">建立帳號</button>
       </div>
     </form>
-    <p class="small muted" id="authMessage" style="margin:14px 0 0;line-height:1.5">使用電子郵件與密碼登入，資料會安全保存在你的帳號中。</p>
+    <p class="small muted" id="authMessage" style="margin-top:14px">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
   </div>
 </div>
 
 <!-- 主應用程式 -->
 <div id="mainApp" class="home-active" style="display:none">
   <div class="app">
-    <!-- 雲端同步異常診斷提示條 -->
+    <!-- 雲端同步異常診斷提示條（僅在異常時顯示） -->
     <div class="sync-banner" id="syncBanner" role="alert">
       <div class="sync-banner-msg">
         <strong>雲端資料尚未連線</strong>
@@ -1221,7 +1099,7 @@ body.layout-glass .layout-option.active{
     </header>
 
     <main>
-      <!-- 1. 首頁（問候標題僅在此頁顯示） -->
+      <!-- 1. 首頁（已還原原始外觀；問候標題僅在此頁顯示） -->
       <section class="page active" id="page-home">
         <section class="greeting">
           <div class="eyebrow" id="todayLabel"></div>
@@ -1231,42 +1109,35 @@ body.layout-glass .layout-option.active{
 
         <div class="grid">
           <div class="card span-8">
-            <div class="card-head">
+            <div class="section-head">
               <h3>今日總覽</h3>
               <span class="small muted" id="todayDate"></span>
             </div>
             <div class="stats">
-              <div class="stat"><strong id="taskCount">0</strong><span>待完成事項</span></div>
+              <div class="stat"><strong id="taskCount">0</strong><span>待辦事項</span></div>
               <div class="stat"><strong id="classCount">0</strong><span>今日課程</span></div>
               <div class="stat"><strong id="eventCount">0</strong><span>今日行程</span></div>
             </div>
           </div>
 
           <div class="card span-4">
-            <div class="card-head"><h3>快速新增</h3></div>
-            <div class="quick-actions">
-              <button type="button" class="quick-btn" onclick="openEditor('task')">
-                <span class="q-ico">✓</span><span>新增作業／報告／考試</span><span class="q-arrow">›</span>
-              </button>
-              <button type="button" class="quick-btn" onclick="openEditor('event')">
-                <span class="q-ico">♡</span><span>新增行程</span><span class="q-arrow">›</span>
-              </button>
-              <button type="button" class="quick-btn" onclick="openEditor('class')">
-                <span class="q-ico">◷</span><span>新增課程</span><span class="q-arrow">›</span>
-              </button>
+            <div class="section-head"><h3>快速新增</h3></div>
+            <div class="stack">
+              <button type="button" class="btn" onclick="openEditor('task')">＋ 新增待辦</button>
+              <button type="button" class="btn secondary" onclick="openEditor('event')">＋ 新增行程</button>
             </div>
           </div>
 
           <div class="card span-6">
-            <div class="card-head">
-              <h3>即將截止</h3>
+            <div class="section-head">
+              <h3>我的待辦</h3>
               <button type="button" class="btn secondary smallbtn" onclick="showPage('tasks')">查看全部</button>
             </div>
             <div id="homeTasks"></div>
           </div>
 
           <div class="card span-6">
-            <div class="card-head">
+            <div class="section-head">
               <h3>近期行程</h3>
               <button type="button" class="btn secondary smallbtn" onclick="showPage('events')">查看行程</button>
             </div>
@@ -1274,7 +1145,7 @@ body.layout-glass .layout-option.active{
           </div>
 
           <div class="card span-12">
-            <div class="card-head">
+            <div class="section-head">
               <h3>月曆</h3>
               <button type="button" class="btn secondary smallbtn" onclick="showPage('calendar')">開啟完整月曆</button>
             </div>
@@ -1283,7 +1154,7 @@ body.layout-glass .layout-option.active{
         </div>
       </section>
 
-      <!-- 2. 待辦事項（僅保留作業／報告／考試三個按鈕） -->
+      <!-- 2. 待辦事項（僅保留作業／報告／考試三個按鈕；不顯示備註、已完成不計入數量） -->
       <section class="page" id="page-tasks">
         <div class="section-head">
           <h2>待辦事項</h2>
@@ -1320,7 +1191,7 @@ body.layout-glass .layout-option.active{
         </div>
       </section>
 
-      <!-- 5. 完整月曆 -->
+      <!-- 5. 完整月曆（已還原原始功能與結構） -->
       <section class="page" id="page-calendar">
         <div class="section-head">
           <h2>月曆</h2>
@@ -1328,49 +1199,41 @@ body.layout-glass .layout-option.active{
         </div>
         <div class="card">
           <div id="fullCalendar"></div>
-          <div id="selectedDayEvents" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"></div>
+          <div id="selectedDayEvents" style="margin-top:18px"></div>
         </div>
       </section>
 
-      <!-- 6. 外觀與設定 -->
+      <!-- 6. 外觀與設定（已還原原始結構） -->
       <section class="page" id="page-settings">
-        <div class="section-head">
-          <h2>外觀與設定</h2>
-        </div>
+        <div class="section-head"><h2>外觀與設定</h2></div>
         <div class="grid">
           <div class="card span-6">
-            <h3 style="margin-bottom:12px">主題色彩</h3>
-            <div class="choice-grid" id="themeChoices"></div>
-            <div class="setting-block">
-              <div class="color-row"><label for="customBg">背景顏色</label><input type="color" id="customBg"></div>
-              <div class="color-row"><label for="customSurface">卡片顏色</label><input type="color" id="customSurface"></div>
-              <div class="color-row"><label for="customText">文字顏色</label><input type="color" id="customText"></div>
-              <div class="color-row"><label for="customAccent">重點顏色</label><input type="color" id="customAccent"></div>
-            </div>
-            <button type="button" class="btn secondary smallbtn" id="resetColors" style="margin-top:8px">重設為所選主題</button>
+            <h3>主題色彩</h3>
+            <div class="stack" id="themeChoices"></div>
+            <div class="setting-block"><label for="customBg">背景顏色</label><input type="color" id="customBg"></div>
+            <div class="setting-block"><label for="customSurface">卡片顏色</label><input type="color" id="customSurface"></div>
+            <div class="setting-block"><label for="customText">文字顏色</label><input type="color" id="customText"></div>
+            <div class="setting-block"><label for="customAccent">重點顏色</label><input type="color" id="customAccent"></div>
+            <button type="button" class="btn secondary" id="resetColors">重設為所選主題</button>
           </div>
-
           <div class="card span-6">
-            <h3 style="margin-bottom:12px">排版樣式</h3>
-            <div class="layout-list" id="layoutChoices"></div>
-
+            <h3>排版樣式</h3>
+            <div class="stack" id="layoutChoices"></div>
             <div class="setting-block">
-              <label for="motionSelect">動畫速度</label>
+              <h3>導覽方式（固定底部圖標）</h3>
+              <div class="stack" id="navChoices"></div>
+            </div>
+            <div class="setting-block">
+              <h3>動畫效果</h3>
+              <label for="motionSelect">淡入淡出速度</label>
               <select id="motionSelect">
-                <option value="180">快速（180ms）</option>
-                <option value="260">柔和推薦（260ms）</option>
-                <option value="420">緩慢（420ms）</option>
+                <option value="180">快速</option>
+                <option value="260">柔和（推薦）</option>
+                <option value="420">緩慢</option>
                 <option value="0">關閉動畫</option>
               </select>
             </div>
-
-            <div class="setting-block">
-              <label>雲端同步狀態</label>
-              <div class="sync-status-box">
-                <span id="syncStatusText"><span class="sync-dot"></span>尚未連線</span>
-                <button type="button" class="btn secondary smallbtn" id="settingsResyncBtn">立即同步</button>
-              </div>
-            </div>
+            <p class="small muted">外觀設定會與目前登入的帳號同步。</p>
           </div>
         </div>
       </section>
@@ -1383,7 +1246,7 @@ body.layout-glass .layout-option.active{
   </nav>
 </div>
 
-<!-- 新增／編輯項目彈窗（含內建兩段式刪除確認，不使用 confirm） -->
+<!-- 新增／編輯項目彈窗（含內建兩段式刪除確認） -->
 <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
   <div class="modal">
     <div class="modal-head">
@@ -1475,7 +1338,7 @@ body.layout-glass .layout-option.active{
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- 核心 Firebase SDK（移除啟動時同步阻塞的 Firestore 模組，改為按需延後載入以大幅加速開啟與連線） -->
+<!-- 核心 Firebase SDK（按需延後載入 Firestore 以加速啟動與連線） -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -1498,10 +1361,8 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const rtdb = firebase.database();
 
-// 啟用本機登入狀態保存，重開網站免重新登入
 try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
 
-// Firestore 按需載入：僅在 RTDB 備援切換或帳號記憶偏好為 Firestore 時才下載解析（約省 340KB 啟動解析成本）
 const FIRESTORE_SDK_URL = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
 let firestoreSdkPromise = null;
 let firestoreDb = null;
@@ -1545,10 +1406,10 @@ const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satu
 const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const themes = {
-  cream: { label: "奶油米白", bg: "#f3efe9", surface: "#fffdf9", surface2: "#ebe4da", text: "#514a43", muted: "#8f8479", accent: "#9b8874", accentText: "#fff", line: "#e5ddd3" },
-  blue:  { label: "霧感藍灰", bg: "#edf1f2", surface: "#fbfdfd", surface2: "#dfe8eb", text: "#46545b", muted: "#7e8d94", accent: "#718d9b", accentText: "#fff", line: "#dce5e8" },
-  pink:  { label: "灰粉奶茶", bg: "#f3eded", surface: "#fffafa", surface2: "#eadcdd", text: "#594c50", muted: "#988288", accent: "#aa858e", accentText: "#fff", line: "#eadfe1" },
-  dark:  { label: "午夜深色", bg: "#242630", surface: "#30333f", surface2: "#3b3f4d", text: "#eceaf0", muted: "#a6a4b1", accent: "#a89bbd", accentText: "#242630", line: "#454957" }
+  cream: { bg: "#f3efe9", surface: "#fffdf9", surface2: "#ebe4da", text: "#514a43", muted: "#91877c", accent: "#9b8874", accentText: "#fff", line: "#e8e0d6" },
+  blue:  { bg: "#edf1f2", surface: "#fbfdfd", surface2: "#dfe8eb", text: "#46545b", muted: "#829198", accent: "#718d9b", accentText: "#fff", line: "#dce5e8" },
+  pink:  { bg: "#f3eded", surface: "#fffafa", surface2: "#eadcdd", text: "#594c50", muted: "#9a858b", accent: "#aa858e", accentText: "#fff", line: "#eadfe1" },
+  dark:  { bg: "#242630", surface: "#30333f", surface2: "#3b3f4d", text: "#eceaf0", muted: "#a6a4b1", accent: "#a89bbd", accentText: "#242630", line: "#454957" }
 };
 
 const navItems = [
@@ -1579,7 +1440,6 @@ const defaultData = {
   updatedAt: 0
 };
 
-// 全域狀態
 let data = cloneDefault();
 let currentUser = null;
 let unsubscribe = null;
@@ -1596,7 +1456,7 @@ let deleteConfirmTimer = null;
 let clearSemConfirmTimer = null;
 let toastTimer = null;
 
-// 雲端同步狀態（搭配增量欄位追蹤，避免每次修改都重傳頭像圖片）
+// 雲端同步狀態（增量欄位追蹤）
 let storageBackend = "rtdb";
 let syncSessionId = 0;
 let saveDebounceTimer = null;
@@ -1608,7 +1468,6 @@ let pendingWrites = 0;
 let optimisticUid = null;
 let optimisticEmail = "";
 let bootedUid = null;
-let syncStatusState = { kind: "idle", text: "尚未連線" };
 
 function cloneDefault() {
   return JSON.parse(JSON.stringify(defaultData));
@@ -1627,7 +1486,6 @@ function esc(s = "") {
   }[c]));
 }
 
-// 本地時區日期工具（避免 UTC 跨日時差）
 function toLocalISO(dateObj) {
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -1664,7 +1522,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
 }
 
 // =========================================
@@ -1681,7 +1539,6 @@ function inferTaskType(t) {
 
 function normalizeRemote(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
-  // Realtime Database 有時會將空陣列省略或轉成物件，統一轉回陣列
   const toArray = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []);
   const sem = src.semester || {};
   const tasks = toArray(src.tasks).map(t => ({
@@ -1785,14 +1642,6 @@ function savePreferredBackend(uid, backend) {
   try { localStorage.setItem(backendKey(uid), backend); } catch (_) {}
 }
 
-function updateSyncStatus(kind, text) {
-  syncStatusState = { kind, text };
-  const el = $("syncStatusText");
-  if (!el) return;
-  const dotCls = kind === "ok" ? "ok" : kind === "err" ? "err" : kind === "busy" ? "busy" : "";
-  el.innerHTML = `<span class="sync-dot ${dotCls}"></span>${esc(text)}`;
-}
-
 function showSyncError(err) {
   const code = String((err && err.code) || "");
   let msg = "請檢查網路連線與 Firebase 資料庫設定。";
@@ -1807,7 +1656,6 @@ function showSyncError(err) {
   if (textEl) textEl.textContent = msg;
   const banner = $("syncBanner");
   if (banner) banner.classList.add("show");
-  updateSyncStatus("err", "本機暫存中（雲端連線失敗）");
 }
 
 function hideSyncError() {
@@ -1815,7 +1663,6 @@ function hideSyncError() {
   if (banner) banner.classList.remove("show");
 }
 
-// 寫入雲端：若已有完整雲端文件則只送出變更欄位（跳過頭像等大欄位），失敗時自動以完整快照重試備援資料庫
 async function writeToCloud(uid, fullSnapshot, partialPatch) {
   const cleanFull = JSON.parse(JSON.stringify(fullSnapshot));
   const cleanPatch = partialPatch ? JSON.parse(JSON.stringify(partialPatch)) : null;
@@ -1870,7 +1717,6 @@ async function writeToCloud(uid, fullSnapshot, partialPatch) {
     return used;
   } catch (firstErr) {
     try {
-      // 切換備援資料庫時一律寫入完整資料，避免目標資料庫缺欄位
       const used = await writeBackend(second, false);
       storageBackend = used;
       cloudHasFullDoc = true;
@@ -1901,15 +1747,10 @@ function saveData(delayMs = 0, scope = null) {
   recordDirtyScope(scope);
   const snapshot = JSON.parse(JSON.stringify(data));
 
-  // 任何變更都立刻寫入本機快取並標記待同步，確保重整不遺失
   writeLocalCache(uid, snapshot);
   setLocalDirty(uid, true);
 
-  // 若仍在等待登入憑證恢復，先暫存本機，連線完成後會自動補傳
-  if (!currentUser) {
-    updateSyncStatus("busy", "已暫存本機，連線後自動同步…");
-    return;
-  }
+  if (!currentUser) return;
 
   const flushCloudWrite = () => {
     saveDebounceTimer = null;
@@ -1930,22 +1771,17 @@ function saveData(delayMs = 0, scope = null) {
     }
 
     pendingWrites++;
-    updateSyncStatus("busy", "正在同步…");
 
     writeToCloud(uid, latestSnapshot, partialPatch)
-      .then(usedBackend => {
+      .then(() => {
         if (!currentUser || currentUser.uid !== uid) return;
         pendingWrites = Math.max(0, pendingWrites - 1);
         if (myVersion >= localVersion) setLocalDirty(uid, false);
         cloudReady = true;
         hideSyncError();
-        const label = usedBackend === "rtdb" ? "Realtime Database" : "Firestore";
-        const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-        updateSyncStatus("ok", `已同步（${label} · ${timeStr}）`);
       })
       .catch(err => {
         if (!currentUser || currentUser.uid !== uid) return;
-        // 寫入失敗時把本次變更欄位放回佇列，確保下次重試不遺失
         scopesToWrite.forEach(k => recordDirtyScope(k));
         pendingWrites = Math.max(0, pendingWrites - 1);
         console.error("saveData failed:", err);
@@ -1968,24 +1804,19 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
   cloudReady = true;
   if (exists) cloudHasFullDoc = true;
   hideSyncError();
-  const label = backend === "rtdb" ? "Realtime Database" : "Firestore";
 
   const hasUnsyncedLocal = (localVersion > startLocalVer) || isLocalDirty(uid);
   if (hasUnsyncedLocal) {
-    // 本機有較新的未同步變更，優先寫回雲端避免覆蓋
     const snapshot = JSON.parse(JSON.stringify(data));
     snapshot.updatedAt = Date.now();
     writeLocalCache(uid, snapshot);
     pendingWrites++;
-    updateSyncStatus("busy", "正在補同步本機資料…");
     writeFn(snapshot)
       .then(() => {
         pendingWrites = Math.max(0, pendingWrites - 1);
         cloudHasFullDoc = true;
         dirtyScopes.clear();
         setLocalDirty(uid, false);
-        const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-        updateSyncStatus("ok", `已同步（${label} · ${t}）`);
       })
       .catch(err => {
         pendingWrites = Math.max(0, pendingWrites - 1);
@@ -1996,16 +1827,12 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
     ensureLegacyClassesTagged(false);
     const cleared = checkSemesterExpiry(true);
     if (!cleared) writeLocalCache(uid, data);
-    const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-    updateSyncStatus("ok", `已連線（${label} · ${t}）`);
   } else {
-    // 全新帳號初始化雲端節點
     data = cloneDefault();
     writeLocalCache(uid, data);
     writeFn({ ...data, updatedAt: Date.now() })
       .then(() => { cloudHasFullDoc = true; })
       .catch(err => console.warn("Init write warn:", err));
-    updateSyncStatus("ok", `已建立雲端空間（${label}）`);
   }
 
   syncSelectedWeekToCurrent(false);
@@ -2013,7 +1840,6 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
   renderAll();
 }
 
-// 單一長連線＋RTDB HTTP/2 並行預讀取＋按需 Firestore 備援競速
 function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
   const uid = user.uid;
   let winner = null;
@@ -2053,7 +1879,6 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
 
   const handleCandidate = (backend, exists, rawVal, writeFn) => {
     if (winner) return;
-    // 若尚未記憶資料庫，且先回覆的一方是空資料，先短等 350ms 確認另一邊是否存有舊資料
     if (bothStartedAtOnce && !exists) {
       if (!emptyCandidate) {
         emptyCandidate = { backend, rawVal, writeFn };
@@ -2085,7 +1910,6 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
     else if (failCount >= 2) showSyncError(lastErr || err);
   };
 
-  // 使用已快取的 ID Token 並行執行 HTTP/2 GET，往往比 RTDB WebSocket 首次握手更快取得資料
   const tryRtdbRestFastRead = writeFn => {
     if (typeof fetch !== "function" || !firebaseConfig.databaseURL) return;
     restAbort = typeof AbortController === "function" ? new AbortController() : null;
@@ -2101,7 +1925,6 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
         return res.json();
       })
       .then(rawVal => {
-        // 僅在確實讀到資料時提前顯示並鎖定，若為 null 則交由即時監聽確認，避免誤初始化
         if (rawVal === null || rawVal === undefined || winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
         handleCandidate("rtdb", true, rawVal, writeFn);
       })
@@ -2130,8 +1953,6 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
         if (!cleared) writeLocalCache(uid, data);
         cloudReady = true;
         hideSyncError();
-        const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-        updateSyncStatus("ok", `已同步（Realtime Database · ${t}）`);
         applySettings();
         renderAll();
       };
@@ -2167,8 +1988,6 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
             if (!cleared) writeLocalCache(uid, data);
             cloudReady = true;
             hideSyncError();
-            const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-            updateSyncStatus("ok", `已同步（Firestore · ${t}）`);
             applySettings();
             renderAll();
           }, err => handleErr("firestore", err));
@@ -2180,13 +1999,11 @@ function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
 
   if (preferredBackend === "rtdb" || preferredBackend === "firestore") {
     startBackend(preferredBackend);
-    // 超過 1.2 秒主連線仍未回應才啟動備援資料庫競速，平時不會下載或初始化 Firestore
     altTimer = setTimeout(() => {
       if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
       startBackend(preferredBackend === "rtdb" ? "firestore" : "rtdb");
     }, 1200);
   } else {
-    // 首次連線：同時啟動 RTDB（含 REST 預讀）與 Firestore 並發競速
     startBackend("rtdb");
     startBackend("firestore");
   }
@@ -2213,7 +2030,6 @@ function startSync(user) {
 
   try { rtdb.goOnline(); } catch (_) {}
 
-  // 若尚未進行樂觀秒開渲染，立刻載入本機快取並渲染
   if (bootedUid !== uid) {
     const cached = readLocalCache(uid);
     if (cached) {
@@ -2228,7 +2044,6 @@ function startSync(user) {
     applySettings();
     renderAll();
   }
-  updateSyncStatus("busy", "正在連線至雲端…");
 
   const startLocalVer = localVersion;
   const remembered = readPreferredBackend(uid);
@@ -2349,7 +2164,6 @@ function syncSelectedWeekToCurrent(force = false) {
   }
 }
 
-// 學期結束隔日起，自動清空課表課程
 function checkSemesterExpiry(allowSave = true) {
   const metrics = getSemesterMetrics();
   if (!metrics.configured || metrics.status !== "ended") return false;
@@ -2479,7 +2293,6 @@ function applySettings() {
   document.body.classList.remove("layout-minimal", "layout-editorial", "layout-glass");
   document.body.classList.add("layout-" + (s.layout || "minimal"));
 
-  // 同步瀏覽器主題列顏色
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", merged.bg);
 
@@ -2515,6 +2328,7 @@ function updateHeaderDate() {
   if (el) el.textContent = `${now.getMonth() + 1}/${now.getDate()}`;
 }
 
+// 待辦項目列（不顯示備註）
 function taskRow(t) {
   const type = inferTaskType(t);
   const due = getDeadlineInfo(t.date, t.done);
@@ -2532,13 +2346,13 @@ function taskRow(t) {
           ${t.date ? `<span>${esc(dateText(t.date))}${wk ? `（第 ${wk} 週）` : ""}</span>` : ""}
           ${t.category ? `<span>· ${esc(t.category)}</span>` : ""}
         </div>
-        ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ""}
       </div>
       <button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('task', '${esc(t.id)}')">···</button>
     </div>
   `;
 }
 
+// 首頁（已還原原始內容與外觀）
 function renderHome() {
   updateHeaderDate();
   const todayStr = todayLocal();
@@ -2549,8 +2363,7 @@ function renderHome() {
   $("todayLabel").textContent = now.toLocaleDateString("zh-TW", {
     year: "numeric", month: "long", day: "numeric", weekday: "long"
   });
-  const weekSuffix = metrics.configured && metrics.status === "active" ? ` · 第 ${metrics.currentWeek} 週` : "";
-  $("todayDate").textContent = dateText(todayStr) + weekSuffix;
+  $("todayDate").textContent = dateText(todayStr);
 
   const undoneTasks = (data.tasks || []).filter(t => !t.done);
   const todayClasses = (data.classes || []).filter(c =>
@@ -2564,7 +2377,7 @@ function renderHome() {
 
   const upcomingTasks = sortTasksByDeadline(undoneTasks).slice(0, 4);
   $("homeTasks").innerHTML = upcomingTasks.map(taskRow).join("") ||
-    '<div class="empty">目前沒有待完成事項，享受一點留白吧。</div>';
+    '<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
 
   const upcomingEvents = (data.events || [])
     .filter(e => e.date >= todayStr)
@@ -2572,21 +2385,22 @@ function renderHome() {
     .slice(0, 4);
   $("homeEvents").innerHTML = upcomingEvents.map(e => `
     <div class="item">
-      <div class="item-main" onclick="editItem('event', '${esc(e.id)}')">
+      <div class="item-main">
         <div class="item-title">${esc(e.title)}</div>
-        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time || "")} ${e.place ? "· " + esc(e.place) : ""}</div>
+        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time || "")}</div>
       </div>
-      <button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('event', '${esc(e.id)}')">···</button>
     </div>
   `).join("") || '<div class="empty">目前沒有近期行程。</div>';
 
   renderCalendar("homeCalendar", false);
 }
 
+// 待辦列表（已完成事項不計入數量）
 function renderTasks() {
   if (!TASK_TYPES.includes(taskFilter)) taskFilter = "作業";
   const counts = { "作業": 0, "報告": 0, "考試": 0 };
   (data.tasks || []).forEach(t => {
+    if (t.done) return;
     const type = inferTaskType(t);
     counts[type] = (counts[type] || 0) + 1;
   });
@@ -2763,48 +2577,34 @@ function renderEvents() {
   `).join("") || '<div class="empty">還沒有安排任何行程，點右上角新增吧。</div>';
 }
 
+// 月曆（已還原原始功能與顯示方式）
 function renderCalendar(target, full) {
   const host = $(target);
   if (!host) return;
   const y = calendarMonth.getFullYear();
   const m = calendarMonth.getMonth();
-  const firstWeekday = (new Date(y, m, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const count = new Date(y, m + 1, 0).getDate();
   const todayStr = todayLocal();
-
-  const markedDays = new Set([
+  const evdays = new Set([
     ...(data.events || []).map(e => e.date),
     ...(data.tasks || []).map(t => t.date)
   ]);
 
-  let html = `
-    <div class="calendar-head">
-      <button type="button" class="icon-btn" aria-label="上個月" onclick="changeMonth(-1,'${target}',${full})">‹</button>
-      <strong>${y} 年 ${m + 1} 月</strong>
-      <button type="button" class="icon-btn" aria-label="下個月" onclick="changeMonth(1,'${target}',${full})">›</button>
-    </div>
-    <div class="calendar-grid">
-      ${["一", "二", "三", "四", "五", "六", "日"].map(w => `<div class="weekday">${w}</div>`).join("")}
-  `;
-  for (let i = 0; i < firstWeekday; i++) html += '<div class="day muted-day"></div>';
-  for (let d = 1; d <= daysInMonth; d++) {
+  let html = `<div class="calendar-head"><button type="button" class="icon-btn" aria-label="上個月" onclick="changeMonth(-1,'${target}',${full})">‹</button><strong>${y} 年 ${m + 1} 月</strong><button type="button" class="icon-btn" aria-label="下個月" onclick="changeMonth(1,'${target}',${full})">›</button></div><div class="calendar-grid">${["一", "二", "三", "四", "五", "六", "日"].map(x => `<div class="weekday">${x}</div>`).join("")}`;
+  for (let i = 0; i < first; i++) html += '<div class="day muted-day"></div>';
+  for (let d = 1; d <= count; d++) {
     const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const cls = [
-      "day",
-      ds === todayStr ? "today" : "",
-      ds === selectedDate ? "selected" : "",
-      markedDays.has(ds) ? "has-event" : ""
-    ].filter(Boolean).join(" ");
-    html += `<button type="button" class="${cls}" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
+    html += `<button type="button" class="day ${ds === todayStr ? "today" : ""} ${ds === selectedDate ? "selected" : ""} ${evdays.has(ds) ? "has-event" : ""}" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
   }
   html += "</div>";
   host.innerHTML = html;
   if (full) renderSelectedDay();
 }
 
-function changeMonth(delta, target, full) {
-  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + delta, 1);
-  selectedDate = toLocalISO(calendarMonth);
+function changeMonth(n, target, full) {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + n, 1);
+  selectedDate = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-01`;
   renderCalendar(target, full);
 }
 
@@ -2818,94 +2618,50 @@ function renderSelectedDay() {
   if (!host) return;
   const tasks = (data.tasks || []).filter(t => t.date === selectedDate);
   const events = (data.events || []).filter(e => e.date === selectedDate);
-  const wk = getWeekOfDate(selectedDate);
-  const dt = parseLocalDate(selectedDate);
-  const dayIdx = dt ? (dt.getDay() + 6) % 7 : 0;
-  const metrics = getSemesterMetrics();
-  const targetWeek = wk || (metrics.configured ? null : metrics.currentWeek);
-  const dayClasses = targetWeek
-    ? (data.classes || []).filter(c => Number(c.day) === dayIdx && getClassWeek(c, metrics.currentWeek) === targetWeek)
-        .sort((a, b) => (a.start || "").localeCompare(b.start || ""))
-    : [];
-
-  let html = `<h3 style="margin:0 0 12px;font-size:15px">${esc(dateText(selectedDate))}${wk ? ` · 第 ${wk} 週` : ""}</h3>`;
-  html += `<div class="small muted" style="margin:8px 0 4px">待辦事項</div>` +
-    (tasks.map(taskRow).join("") || '<div class="empty" style="padding:12px">這一天沒有截止項目</div>');
-  html += `<div class="small muted" style="margin:12px 0 4px">行程</div>` +
-    (events.map(e => `
-      <div class="item">
-        <div class="item-main" onclick="editItem('event','${esc(e.id)}')">
-          <div class="item-title">${esc(e.title)}</div>
-          <div class="item-meta">${esc(e.time || "")} ${e.place ? "· " + esc(e.place) : ""}</div>
-        </div>
-        <button type="button" class="icon-btn" onclick="editItem('event','${esc(e.id)}')">···</button>
-      </div>
-    `).join("") || '<div class="empty" style="padding:12px">這一天沒有行程</div>');
-  if (dayClasses.length) {
-    html += `<div class="small muted" style="margin:12px 0 4px">當日課程（第 ${targetWeek} 週）</div>` +
-      dayClasses.map(c => `
-        <div class="item">
-          <div class="item-main" onclick="editItem('class','${esc(c.id)}')">
-            <div class="item-title">${esc(c.title)}</div>
-            <div class="item-meta">${esc(c.start || "")} – ${esc(c.end || "")} ${c.place ? "· " + esc(c.place) : ""}</div>
-          </div>
-          <button type="button" class="icon-btn" onclick="editItem('class','${esc(c.id)}')">···</button>
-        </div>
-      `).join("");
-  }
-  html += `
-    <div class="row" style="margin-top:14px;flex-wrap:wrap">
-      <button type="button" class="btn secondary smallbtn" onclick="openEditor('task','${esc(selectedDate)}')">＋ 新增待辦</button>
-      <button type="button" class="btn secondary smallbtn" onclick="openEditor('event','${esc(selectedDate)}')">＋ 新增行程</button>
-    </div>
-  `;
+  const row = (type, item, meta) => `<div class="item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-meta">${esc(meta || "")}</div></div><button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('${type}','${esc(item.id)}')">···</button></div>`;
+  let html = `<h3>${esc(dateText(selectedDate))} · 當日安排</h3>`;
+  html += `<div class="small muted" style="margin:12px 0 4px">待辦事項</div>` +
+    (tasks.map(t => row("task", t, `${t.done ? "已完成" : "未完成"} ${t.category || ""}`.trim())).join("") || '<div class="empty">沒有待辦事項</div>');
+  html += `<div class="small muted" style="margin:14px 0 4px">行程</div>` +
+    (events.map(e => row("event", e, `${e.time || ""} ${e.place || ""} ${e.note || ""}`.trim())).join("") || '<div class="empty">沒有行程</div>');
+  html += `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn secondary smallbtn" onclick="openEditor('task','${esc(selectedDate)}')">＋ 新增待辦</button><button type="button" class="btn secondary smallbtn" onclick="openEditor('event','${esc(selectedDate)}')">＋ 新增行程</button></div>`;
   host.innerHTML = html;
 }
 
 function jumpToday() {
   const now = new Date();
   calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  selectedDate = toLocalISO(now);
+  selectedDate = todayLocal();
   renderCalendar("fullCalendar", true);
 }
 
+// 設定頁（已還原原始樣式與項目）
 function renderSettings() {
   const s = data.settings || defaultData.settings;
   const themeHost = $("themeChoices");
   if (themeHost) {
-    themeHost.innerHTML = Object.entries(themes).map(([id, t]) => `
-      <button type="button" class="choice-card ${s.theme === id ? "active" : ""}" onclick="setSetting('theme','${id}')">
-        <span class="theme-dot" style="background:${t.accent}"></span>
-        <span>${t.label}</span>
-      </button>
-    `).join("");
+    themeHost.innerHTML = [["cream", "奶油米白"], ["blue", "霧感藍灰"], ["pink", "灰粉奶茶"], ["dark", "午夜深色"]]
+      .map(([id, n]) => `<button type="button" class="tab ${s.theme === id ? "active" : ""}" onclick="setSetting('theme','${id}')">${n}</button>`)
+      .join("");
   }
-
-  const layoutMeta = [
-    ["minimal", "簡約卡片式", "整齊的卡片網格、充裕留白與柔和陰影"],
-    ["editorial", "手帳編輯式", "雜誌分欄、細線分隔與襯線編輯層次"],
-    ["glass", "輕玻璃質感", "半透明卡片、模糊背景與柔和環境光影"]
-  ];
   const layoutHost = $("layoutChoices");
   if (layoutHost) {
-    layoutHost.innerHTML = layoutMeta.map(([id, name, desc]) => `
-      <button type="button" class="layout-option ${s.layout === id ? "active" : ""}" onclick="setSetting('layout','${id}')">
-        <strong>${name}</strong>
-        <span>${desc}</span>
-      </button>
-    `).join("");
+    layoutHost.innerHTML = [["minimal", "簡約卡片式"], ["editorial", "手帳編輯式"], ["glass", "輕玻璃質感"]]
+      .map(([id, n]) => `<button type="button" class="tab ${s.layout === id ? "active" : ""}" onclick="setSetting('layout','${id}')">${n}</button>`)
+      .join("");
   }
-
+  const navHost = $("navChoices");
+  if (navHost) {
+    navHost.innerHTML = `<div class="small muted">底部導覽固定顯示，方便隨時切換頁面。</div>`;
+  }
   const motionEl = $("motionSelect");
   if (motionEl) motionEl.value = String(s.motion ?? 260);
-
   const base = themes[s.theme] || themes.cream;
   const c = s.custom || {};
   $("customBg").value = c.bg || base.bg;
   $("customSurface").value = c.surface || base.surface;
   $("customText").value = c.text || base.text;
   $("customAccent").value = c.accent || base.accent;
-  updateSyncStatus(syncStatusState.kind, syncStatusState.text);
 }
 
 function setSetting(key, val) {
@@ -2924,7 +2680,7 @@ function renderAll() {
 }
 
 // =========================================
-// 7. Modals & CRUD Editors (No alert/confirm)
+// 7. Modals & CRUD Editors
 // =========================================
 function closeModal(id) {
   const el = $(id);
@@ -2993,7 +2749,7 @@ function buildEditorFields(type, prefillDate) {
         <input id="fTaskCat" name="category" placeholder="例如：微積分、英文">
       </div>
       <div class="field">
-        <label for="fTaskNote">備註（選填）</label>
+        <label for="fTaskNote">備註（選填，僅於編輯頁檢視）</label>
         <textarea id="fTaskNote" name="note" placeholder="繳交方式或範圍重點…"></textarea>
       </div>
     `;
@@ -3026,7 +2782,6 @@ function buildEditorFields(type, prefillDate) {
     `;
   }
 
-  // class（課表獨立週次）
   const weekOpts = Array.from({ length: metrics.totalWeeks }, (_, i) => {
     const w = i + 1;
     const tag = (metrics.configured && metrics.status === "active" && w === metrics.currentWeek) ? "（本週）" : "";
@@ -3120,7 +2875,6 @@ function editItem(type, id) {
   $("editorModal").classList.add("open");
 }
 
-// 學期設定視窗
 function openSemesterModal() {
   const sem = data.semester || {};
   const today = todayLocal();
@@ -3250,7 +3004,6 @@ $("semesterForm").onsubmit = e => {
     const c = data.settings.custom || (data.settings.custom = {});
     c[key] = $(id).value;
     applySettings();
-    // 連續拖曳色盤時節流 180ms 並僅寫入 settings 欄位，避免大量請求與頭像重傳
     saveData(180, "settings");
   });
 });
@@ -3375,7 +3128,6 @@ $("saveAccount").onclick = async () => {
   toast("個人資料已儲存");
 };
 
-// 點擊彈窗遮罩或按 Esc 鍵即可關閉彈窗
 document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
   backdrop.addEventListener("click", e => {
     if (e.target === backdrop) closeModal(backdrop.id);
@@ -3387,16 +3139,14 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// 同步重試按鈕
+// 同步異常提示列按鈕
 $("dismissSyncBtn").onclick = hideSyncError;
-const triggerResync = () => {
+$("retrySyncBtn").onclick = () => {
   if (!currentUser) return;
   hideSyncError();
   startSync(currentUser);
   toast("正在重新連線同步…");
 };
-$("retrySyncBtn").onclick = triggerResync;
-$("settingsResyncBtn").onclick = triggerResync;
 
 // 登入／註冊事件
 function authError(e) {
@@ -3448,7 +3198,6 @@ $("registerBtn").onclick = () => {
 updateHeaderDate();
 renderNav();
 
-// 樂觀秒開：若本機已有上次登入帳號與快取，不等 Firebase Auth 驗證即可先顯示主畫面並預熱對應資料庫
 const cachedLastUser = readLastUser();
 if (cachedLastUser) {
   const pref = readPreferredBackend(cachedLastUser.uid);
@@ -3467,7 +3216,6 @@ if (cachedLastUser) {
     $("mainApp").style.display = "block";
     applySettings();
     renderAll();
-    updateSyncStatus("busy", "正在連線至雲端…");
   }
 }
 
@@ -3493,15 +3241,13 @@ auth.onAuthStateChanged(user => {
     dirtyScopes.clear();
     data = cloneDefault();
     hideSyncError();
-    updateSyncStatus("idle", "尚未連線");
     updateAccountButton();
     $("mainApp").style.display = "none";
     $("authScreen").style.display = "block";
-    $("authMessage").textContent = "使用電子郵件與密碼登入，資料會安全保存在你的帳號中。";
+    $("authMessage").textContent = "使用電子郵件與密碼登入。你的資料會保存在個人帳號中。";
   }
 });
 
-// 恢復連線或切回分頁時立即檢查日期與學期到期狀態
 window.addEventListener("online", () => {
   toast("網路已連線");
   if (currentUser) startSync(currentUser);
@@ -3520,13 +3266,11 @@ document.addEventListener("visibilitychange", () => {
     if (checkSemesterExpiry(true)) renderAll();
   }
 });
-// 每小時定時檢查跨日／學期到期自動清空課表
 setInterval(() => {
   updateHeaderDate();
   if (currentUser && checkSemesterExpiry(true)) renderAll();
 }, 3600000);
 
-// 註冊 Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(err => console.warn("SW register error:", err));
