@@ -109,6 +109,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   width:38px;height:38px;min-width:38px;flex:0 0 38px;
   border-radius:50%;
   background:var(--surface2);
+  color:var(--text);
   display:grid;place-items:center;
   overflow:hidden;
   border:1px solid var(--line);
@@ -121,6 +122,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   aspect-ratio:1/1;object-fit:cover;object-position:center;
   border-radius:50%;clip-path:circle(50%);
 }
+
+/* 同步異常診斷提示條 */
+.sync-alert{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px;
+  margin-bottom:20px;
+  border-radius:16px;
+  border:1px solid rgba(184,93,88,.35);
+  background:color-mix(in srgb,#b85d58 10%,var(--surface));
+  color:var(--text);
+  font-size:12.5px;
+  line-height:1.5;
+}
+.sync-alert.show{display:flex}
+.sync-alert strong{display:block;color:#9e423d;font-size:13px;margin-bottom:2px}
 
 /* =========================================
    3. Greeting (Home Page Only) & Pages
@@ -191,7 +210,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* =========================================
    5. Refined Button & Control System
-   (All buttons outside bottom nav)
    ========================================= */
 .btn{
   display:inline-flex;
@@ -215,6 +233,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;pointer-events:none}
 
 .btn.secondary{
   background:var(--surface2);
@@ -256,7 +275,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   border-radius:999px;
 }
 
-/* 快速新增按鈕區（首頁） */
 .quick-actions{
   display:grid;
   grid-template-columns:1fr;
@@ -294,7 +312,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .quick-btn .qb-arrow{font-size:14px;opacity:.65}
 
-/* 精巧圖示按鈕（列表編輯、關閉視窗、月曆翻頁） */
 .icon-btn{
   width:32px;height:32px;
   min-width:32px;min-height:32px;
@@ -326,7 +343,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
 }
 
-/* 篩選與星期分頁按鈕列 */
 .tabs{
   display:flex;
   align-items:center;
@@ -352,16 +368,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .tab:hover{
   color:var(--text);
-  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
 }
 .tab.active{
-  background:var(--accent);
-  color:var(--accentText);
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  color:var(--text);
   border-color:var(--accent);
-  box-shadow:var(--shadow-sm);
+  font-weight:600;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
 }
 
-/* 設定頁專用選擇器（主題網格 & 排版卡片） */
 .choice-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -390,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .theme-dot{
   width:16px;height:16px;border-radius:50%;
-  border:1px solid rgba(0,0,0,.12);
+  border:1px solid rgba(0,0,0,.14);
   flex-shrink:0;
 }
 
@@ -422,7 +438,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   box-shadow:inset 0 0 0 1px var(--accent);
 }
 
-/* 自訂色彩精巧網格 */
 .color-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -448,6 +463,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .color-item input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
 .color-item input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px}
+
+/* 自訂檔案選擇列（選擇檔案按鈕＋後方顯示檔名） */
+.file-picker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg);
+  transition:border-color .18s ease,background .18s ease;
+}
+.file-name{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.file-name.selected{
+  color:var(--text);
+  font-weight:500;
+}
 
 /* =========================================
    6. List Items, Forms & Calendar
@@ -551,8 +590,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
    8. THREE DISTINCT STRUCTURAL LAYOUTS
    ========================================= */
 
-/* --- 排版 A：簡約卡片式 (Minimal Card Grid) ---
-   整齊的 12 欄卡片網格、充裕留白、柔和立體陰影 */
+/* --- 排版 A：簡約卡片式 (Minimal Card Grid) --- */
 body.layout-minimal .grid{
   grid-template-columns:repeat(12,minmax(0,1fr));
   gap:20px;
@@ -570,8 +608,7 @@ body.layout-minimal .stat{
   padding:18px 16px;
 }
 
-/* --- 排版 B：手帳編輯式 (Editorial Magazine) ---
-   雜誌分欄、細線分隔、無卡片框影、襯線編輯文字層次 */
+/* --- 排版 B：手帳編輯式 (Editorial Magazine) --- */
 body.layout-editorial .app{max-width:1080px}
 body.layout-editorial .topbar{
   padding-bottom:16px;
@@ -624,7 +661,6 @@ body.layout-editorial .card h3{
   font-weight:600;
   letter-spacing:.04em;
 }
-/* 雜誌式雙欄與垂直細線結構 */
 body.layout-editorial .grid{
   grid-template-columns:repeat(12,minmax(0,1fr));
   column-gap:36px;
@@ -638,12 +674,10 @@ body.layout-editorial .card{
   box-shadow:none;
   padding:18px 0 8px;
 }
-/* 單獨一張大卡片頁面（待辦、課表、行程、月曆）去頂線改為純紙面編輯感 */
 body.layout-editorial .page > .card{
   border-top:0;
   padding:8px 0 12px;
 }
-/* 首頁與設定頁的左欄加入雜誌垂直細線分隔 */
 @media(min-width:761px){
   body.layout-editorial .grid > .span-8,
   body.layout-editorial .grid > .span-6:nth-of-type(odd),
@@ -691,14 +725,19 @@ body.layout-editorial .quick-btn.primary{
   border-color:var(--text);
 }
 body.layout-editorial .tab{border-radius:4px;background:transparent}
+body.layout-editorial .tab.active{
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  color:var(--text);
+  border-color:var(--accent);
+}
 body.layout-editorial .choice-pill,
 body.layout-editorial .layout-option,
-body.layout-editorial .color-item{border-radius:4px;background:transparent}
+body.layout-editorial .color-item,
+body.layout-editorial .file-picker{border-radius:4px;background:transparent}
 body.layout-editorial .day{border-radius:4px}
 body.layout-editorial .header-date{border-radius:4px;background:transparent}
 
-/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) ---
-   柔和環境光暈背景、半透明毛玻璃卡片、高光細邊與柔和光影 */
+/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) --- */
 body.layout-glass{
   background:var(--bg);
   overflow-x:hidden;
@@ -750,6 +789,7 @@ body.layout-glass .quick-btn:not(.primary),
 body.layout-glass .choice-pill,
 body.layout-glass .layout-option,
 body.layout-glass .color-item,
+body.layout-glass .file-picker,
 body.layout-glass input,
 body.layout-glass textarea,
 body.layout-glass select{
@@ -757,6 +797,11 @@ body.layout-glass select{
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
   border-color:color-mix(in srgb,#ffffff 40%,var(--line));
+}
+body.layout-glass .tab.active{
+  background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
+  color:var(--text);
+  border-color:var(--accent);
 }
 body.layout-glass .btn{border-radius:999px}
 body.layout-glass .quick-btn{border-radius:18px}
@@ -813,6 +858,7 @@ body.layout-glass .modal{
   z-index:1100;background:var(--text);color:var(--surface);
   padding:9px 18px;border-radius:999px;font-size:12.5px;
   box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;
+  max-width:90vw;text-align:center;
 }
 .toast.show{display:block}
 
@@ -852,8 +898,8 @@ body.layout-glass .modal{
     <div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
     <div class="field"><label>密碼</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
     <div class="auth-actions">
-      <button class="btn" id="loginBtn">登入</button>
-      <button class="btn secondary" id="registerBtn">建立帳號</button>
+      <button class="btn" id="loginBtn" type="button">登入</button>
+      <button class="btn secondary" id="registerBtn" type="button">建立帳號</button>
     </div>
     <p class="small muted" id="authMessage" style="margin:16px 0 0;line-height:1.5">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
   </div>
@@ -869,9 +915,18 @@ body.layout-glass .modal{
       </div>
       <div class="top-actions">
         <div class="header-date" id="headerTodayDate"></div>
-        <button class="avatar" id="accountBtn" title="帳號設定" aria-label="帳號設定">✦</button>
+        <button class="avatar" id="accountBtn" type="button" title="帳號設定" aria-label="帳號設定">✦</button>
       </div>
     </header>
+
+    <!-- 資料庫連線異常診斷提示條 -->
+    <div class="sync-alert" id="syncAlert" role="alert">
+      <div>
+        <strong id="syncAlertTitle">雲端資料尚未連線（目前使用本機暫存）</strong>
+        <span id="syncAlertDetail"></span>
+      </div>
+      <button class="btn secondary smallbtn" type="button" id="retrySyncBtn">重新連線</button>
+    </div>
 
     <main>
       <!-- 1. 首頁（專屬問候標題僅於此頁顯示） -->
@@ -1018,7 +1073,7 @@ body.layout-glass .modal{
                 <option value="0">關閉動畫</option>
               </select>
             </div>
-            <p class="small muted" style="margin:14px 0 0">所有外觀設定會自動同步至目前登入的帳號。</p>
+            <p class="small muted" id="syncStatus" style="margin:14px 0 0">所有外觀設定會自動同步至目前登入的帳號。</p>
           </div>
         </div>
       </section>
@@ -1055,8 +1110,15 @@ body.layout-glass .modal{
       <h3>個人帳號</h3>
       <button class="icon-btn" type="button" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
     </div>
-    <div class="field"><label>暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
-    <div class="field"><label>頭像圖片</label><input id="avatarFile" type="file" accept="image/*"></div>
+    <div class="field"><label for="nickname">暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
+    <div class="field">
+      <label for="avatarFile">頭像圖片</label>
+      <div class="file-picker">
+        <button class="btn secondary smallbtn" type="button" id="avatarPickBtn">選擇檔案</button>
+        <span class="file-name muted small" id="avatarFileName">尚未選擇檔案</span>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
     <div class="small muted" id="accountEmail" style="margin-bottom:4px"></div>
     <div class="modal-actions">
       <button class="btn danger" type="button" id="logoutBtn">登出</button>
@@ -1070,6 +1132,7 @@ body.layout-glass .modal{
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={
   apiKey:"AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
@@ -1081,7 +1144,9 @@ const firebaseConfig={
   appId:"1:866122912888:web:f9ee6d4cf21b061c7a098d"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
+const auth=firebase.auth(), db=firebase.firestore(), rtdb=firebase.database();
+try{ db.settings({ experimentalForceLongPolling: true }); }catch(_){}
+
 const $=id=>document.getElementById(id);
 
 const themes={
@@ -1099,14 +1164,29 @@ const layoutDefs=[
 
 const defaultData={
   tasks:[],classes:[],events:[],
-  profile:{nickname:""},
-  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null}
+  profile:{nickname:"",avatar:""},
+  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null},
+  updatedAt:0
 };
 
-let data=structuredClone(defaultData),
+function cloneDefault(){
+  return JSON.parse(JSON.stringify(defaultData));
+}
+function genId(){
+  if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function today(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+let data=cloneDefault(),
     currentUser=null,
     unsubscribe=null,
     saveTimer=null,
+    storageBackend="firestore",
+    cloudReady=false,
     activePage="home",
     taskFilter="all",
     selectedWeekday=(new Date().getDay()+6)%7,
@@ -1114,8 +1194,11 @@ let data=structuredClone(defaultData),
     selectedDate=today(),
     editing=null,
     localVersion=0,
-    remoteVersion=0,
-    deleteConfirmTimer=null;
+    pendingWrites=0,
+    deleteConfirmTimer=null,
+    pendingAvatarDataUrl=null,
+    avatarProcessingPromise=null,
+    avatarSelectSeq=0;
 
 const iconSvg={
   home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
@@ -1128,11 +1211,14 @@ const iconSvg={
 const navItems=[["home","首頁"],["tasks","待辦"],["timetable","課表"],["events","行程"],["calendar","月曆"],["settings","設定"]];
 const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
 
+let toastTimer=null;
 function toast(s){
   const el=$("toast");
+  if(!el)return;
   el.textContent=s;
   el.classList.add("show");
-  setTimeout(()=>el.classList.remove("show"),2300);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
 }
 function esc(s=""){
   return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1141,12 +1227,64 @@ function dateText(d){
   if(!d)return "";
   return new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
 }
-function today(){
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+function readLocalCache(uid){
+  try{
+    const raw=localStorage.getItem("moonlight_cache_"+uid);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function writeLocalCache(uid,payload){
+  try{
+    localStorage.setItem("moonlight_cache_"+uid,JSON.stringify(payload));
+  }catch(_){}
+}
+function isLocalDirty(uid){
+  try{ return localStorage.getItem("moonlight_dirty_"+uid)==="1"; }catch(_){ return false; }
+}
+function setLocalDirty(uid,dirty){
+  try{
+    if(dirty)localStorage.setItem("moonlight_dirty_"+uid,"1");
+    else localStorage.removeItem("moonlight_dirty_"+uid);
+  }catch(_){}
 }
 
-/* 更新右上角日期：精簡為 月/日，例如 12/8 */
+function updateSyncStatusLabel(msg){
+  const el=$("syncStatus");
+  if(!el)return;
+  if(msg){ el.textContent=msg; return; }
+  if(!cloudReady){
+    el.textContent="目前暫存於本機，連線成功後會自動同步至帳號。";
+  }else if(storageBackend==="rtdb"){
+    el.textContent="已連線並同步至 Firebase Realtime Database。";
+  }else{
+    el.textContent="已連線並同步至 Cloud Firestore。";
+  }
+}
+
+function showSyncError(e,backend="firestore"){
+  cloudReady=false;
+  updateSyncStatusLabel("雲端尚未連線（資料已先保存在本機）。");
+  const box=$("syncAlert"), detail=$("syncAlertDetail");
+  if(!box||!detail)return;
+  const code=String(e?.code||"unknown");
+  let hint="";
+  if(code.includes("PERMISSION_DENIED")||code.includes("permission-denied")){
+    hint='權限被拒：請至 Firebase 後台「Realtime Database → 規則」或「Firestore Database → 規則」貼上對應讀寫規則並按下發布。';
+  }else if(code==="unavailable"||code==="failed-precondition"||code==="not-found"){
+    hint="無法連線至雲端資料庫：請確認網路連線，或檢查 Firebase 後台的資料庫是否已建立並發布規則。";
+  }else{
+    hint=`錯誤代碼：${code}（${e?.message||"請檢查網路與 Firebase 設定"}）`;
+  }
+  detail.textContent=hint;
+  box.classList.add("show");
+}
+function hideSyncError(){
+  const box=$("syncAlert");
+  if(box)box.classList.remove("show");
+  updateSyncStatusLabel();
+}
+
 function updateHeaderDate(){
   const el=$("headerTodayDate");
   if(!el)return;
@@ -1154,7 +1292,63 @@ function updateHeaderDate(){
   el.textContent=`${now.getMonth()+1}/${now.getDate()}`;
 }
 
-function applySettings(){
+function renderAvatarBtn(){
+  const btn=$("accountBtn");
+  if(!btn)return;
+  const av=data?.profile?.avatar;
+  if(av){
+    btn.innerHTML=`<img src="${av}" alt="個人頭像">`;
+  }else{
+    btn.textContent="✦";
+  }
+}
+
+function resetPendingAvatar(){
+  avatarSelectSeq++;
+  pendingAvatarDataUrl=null;
+  avatarProcessingPromise=null;
+  const input=$("avatarFile");
+  if(input)input.value="";
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent="尚未選擇檔案";
+    nameEl.classList.remove("selected");
+    nameEl.removeAttribute("title");
+  }
+}
+
+function renderSettings(){
+  const s=data.settings||defaultData.settings;
+  const themeHost=$("themeChoices");
+  if(themeHost){
+    themeHost.innerHTML=Object.entries(themes).map(([id,t])=>
+      `<button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
+        <span class="theme-dot" style="background:linear-gradient(135deg,${t.surface} 48%,${t.accent} 52%)"></span>
+        <span>${t.name}</span>
+      </button>`
+    ).join("");
+  }
+  const layoutHost=$("layoutChoices");
+  if(layoutHost){
+    layoutHost.innerHTML=layoutDefs.map(([id,title,desc])=>
+      `<button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
+        <strong>${title}</strong>
+        <span>${desc}</span>
+      </button>`
+    ).join("");
+  }
+  const motionEl=$("motionSelect");
+  if(motionEl)motionEl.value=String(s.motion??260);
+
+  const base=themes[s.theme]||themes.cream, c=s.custom||{};
+  if($("customBg"))$("customBg").value=c.bg||base.bg;
+  if($("customSurface"))$("customSurface").value=c.surface||base.surface;
+  if($("customText"))$("customText").value=c.text||base.text;
+  if($("customAccent"))$("customAccent").value=c.accent||base.accent;
+  updateSyncStatusLabel();
+}
+
+function applySettings(skipRenderSettings=false){
   const s=data.settings||defaultData.settings;
   const base=themes[s.theme]||themes.cream;
   const c=s.custom||{};
@@ -1165,7 +1359,15 @@ function applySettings(){
   document.body.classList.remove("layout-minimal","layout-editorial","layout-glass");
   document.body.classList.add("layout-"+(s.layout||"minimal"));
   renderNav();
-  renderSettings();
+  if(!skipRenderSettings)renderSettings();
+}
+
+function setSetting(k,v){
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings[k]=v;
+  if(k==="theme")data.settings.custom=null;
+  applySettings();
+  saveData(true);
 }
 
 function renderNav(){
@@ -1208,7 +1410,7 @@ function renderHome(){
   $("eventCount").textContent=events.length;
 
   $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
-  $("homeEvents").innerHTML=(data.events||[]).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(e=>`
+  $("homeEvents").innerHTML=(data.events||[]).filter(e=>e.date>=t).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,4).map(e=>`
     <div class="item">
       <div class="item-main" onclick="editItem('event','${e.id}')">
         <div class="item-title">${esc(e.title)}</div>
@@ -1238,8 +1440,8 @@ function renderTasks(){
 }
 
 function toggleTask(id,v){
-  const x=data.tasks.find(t=>t.id===id);
-  if(x){x.done=v;saveData();renderAll();}
+  const x=(data.tasks||[]).find(t=>t.id===id);
+  if(x){x.done=v;saveData(true);renderAll();}
 }
 
 function renderClasses(){
@@ -1257,7 +1459,7 @@ function renderClasses(){
 }
 
 function renderEvents(){
-  const a=[...(data.events||[])].sort((x,y)=>x.date.localeCompare(y.date));
+  const a=[...(data.events||[])].sort((x,y)=>(x.date||"").localeCompare(y.date||""));
   $("eventList").innerHTML=a.map(e=>`
     <div class="item">
       <div class="item-main" onclick="editItem('event','${e.id}')">
@@ -1275,7 +1477,7 @@ function renderCalendar(target,full){
         m=calendarMonth.getMonth(),
         first=(new Date(y,m,1).getDay()+6)%7,
         count=new Date(y,m+1,0).getDate(),
-        evdays=new Set([...(data.events||[]).map(e=>e.date),...(data.tasks||[]).map(t=>t.date)]);
+        evdays=new Set([...(data.events||[]).map(e=>e.date),...(data.tasks||[]).map(t=>t.date)].filter(Boolean));
   let html=`<div class="calendar-head">
     <button class="icon-btn bordered" type="button" onclick="changeMonth(-1,'${target}',${full})" aria-label="上個月">‹</button>
     <strong>${y} 年 ${m+1} 月</strong>
@@ -1327,13 +1529,19 @@ function jumpToday(){
   selectedDate=today();
   renderCalendar("fullCalendar",true);
 }
+
 function renderAll(){
-  renderHome();renderTasks();renderClasses();renderEvents();
+  renderHome();
+  renderTasks();
+  renderClasses();
+  renderEvents();
+  renderAvatarBtn();
   if(activePage==="calendar")renderCalendar("fullCalendar",true);
 }
 
 function resetDeleteBtn(){
   const btn=$("deleteItemBtn");
+  if(!btn)return;
   btn.textContent="刪除";
   btn.classList.remove("confirming");
   delete btn.dataset.confirm;
@@ -1386,7 +1594,6 @@ function editItem(type,id){
   Object.entries(item).forEach(([k,v])=>{const el=form.elements[k];if(el)el.value=v});
   const delBtn=$("deleteItemBtn");
   delBtn.style.display="inline-flex";
-  /* 兩段式安全刪除（不使用 confirm 彈窗） */
   delBtn.onclick=()=>{
     if(!delBtn.dataset.confirm){
       delBtn.dataset.confirm="1";
@@ -1399,7 +1606,7 @@ function editItem(type,id){
     arr.splice(arr.findIndex(x=>x.id===id),1);
     resetDeleteBtn();
     closeModal("editorModal");
-    saveData();
+    saveData(true);
     renderAll();
     toast("已刪除");
   };
@@ -1407,8 +1614,9 @@ function editItem(type,id){
 
 $("editorForm").onsubmit=e=>{
   e.preventDefault();
+  if(!editing)return;
   const obj=Object.fromEntries(new FormData(e.target).entries());
-  obj.id=editing.id||crypto.randomUUID();
+  obj.id=editing.id||genId();
   if(editing.type==="task"){
     obj.done=editing.id?(data.tasks.find(x=>x.id===editing.id)?.done||false):false;
   }
@@ -1416,156 +1624,356 @@ $("editorForm").onsubmit=e=>{
   const i=arr.findIndex(x=>x.id===obj.id);
   if(i>=0)arr[i]=obj; else arr.push(obj);
   closeModal("editorModal");
-  saveData();
+  saveData(true);
   renderAll();
   toast("已儲存");
 };
 
 function closeModal(id){
-  $(id).classList.remove("open");
+  $(id)?.classList.remove("open");
   if(id==="editorModal")resetDeleteBtn();
+  if(id==="accountModal")resetPendingAvatar();
 }
 
-function renderSettings(){
-  const s=data.settings||defaultData.settings;
-  $("themeChoices").innerHTML=Object.entries(themes).map(([id,t])=>`
-    <button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
-      <span class="theme-dot" style="background:${t.bg};box-shadow:inset -5px 0 0 ${t.accent}"></span>
-      <span>${t.name}</span>
-    </button>`).join("");
+// 點擊彈窗背景或按下 Esc 關閉視窗
+["editorModal","accountModal"].forEach(id=>{
+  $(id)?.addEventListener("click",e=>{
+    if(e.target===$(id))closeModal(id);
+  });
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    closeModal("editorModal");
+    closeModal("accountModal");
+  }
+});
 
-  $("layoutChoices").innerHTML=layoutDefs.map(([id,title,desc])=>`
-    <button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
-      <strong>${title}</strong>
-      <span>${desc}</span>
-    </button>`).join("");
-
-  $("motionSelect").value=String(s.motion??260);
-  const base=themes[s.theme]||themes.cream, c=s.custom||{};
-  $("customBg").value=c.bg||base.bg;
-  $("customSurface").value=c.surface||base.surface;
-  $("customText").value=c.text||base.text;
-  $("customAccent").value=c.accent||base.accent;
-}
-
-function setSetting(k,v){
-  data.settings[k]=v;
-  if(k==="theme")data.settings.custom=null;
-  applySettings();
-  saveData();
-}
-
+// 外觀與設定事件綁定
 ["customBg","customSurface","customText","customAccent"].forEach(id=>{
-  $(id).addEventListener("input",()=>{
+  $(id)?.addEventListener("input",e=>{
+    if(!data.settings)data.settings={...defaultData.settings};
     const c=data.settings.custom||(data.settings.custom={});
-    c[{customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id]]=$(id).value;
-    applySettings();
-    saveData();
+    const key={customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id];
+    c[key]=e.target.value;
+    applySettings(true);
+    saveData(false);
+  });
+});
+$("motionSelect")?.addEventListener("change",e=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.motion=e.target.value;
+  applySettings(true);
+  saveData(true);
+});
+$("resetColors")?.addEventListener("click",()=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.custom=null;
+  applySettings();
+  saveData(true);
+  toast("已重設為所選主題");
+});
+
+// 待辦篩選頁籤
+document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    taskFilter=btn.dataset.taskfilter;
+    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===btn));
+    renderTasks();
   });
 });
 
-$("motionSelect").onchange=e=>{data.settings.motion=e.target.value;applySettings();saveData()};
-$("resetColors").onclick=()=>{data.settings.custom=null;applySettings();saveData();toast("已重設為預設主題色")};
-
-$("accountBtn").onclick=()=>{
-  $("nickname").value=data.profile.nickname||"";
+// 右上角個人帳號與頭像（先顯示檔名，按「儲存資料」才更新頭像）
+$("accountBtn").addEventListener("click",()=>{
+  $("nickname").value=data?.profile?.nickname||"";
   $("accountEmail").textContent=currentUser?.email||"";
-  if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+  resetPendingAvatar();
   $("accountModal").classList.add("open");
-};
-$("saveAccount").onclick=()=>{
-  data.profile.nickname=$("nickname").value.trim();
-  saveData();
-  closeModal("accountModal");
-  toast("個人資料已儲存");
-};
-$("avatarFile").onchange=e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  if(f.size>3*1024*1024){toast("圖片請小於 3 MB");return}
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement("canvas"),scale=Math.min(1,256/Math.max(img.width,img.height));
-      c.width=img.width*scale;c.height=img.height*scale;
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      data.profile.avatar=c.toDataURL("image/jpeg",.75);
-      $("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
-      saveData();
-    };
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(f);
-};
-$("logoutBtn").onclick=()=>auth.signOut();
-
-document.querySelectorAll("[data-taskfilter]").forEach(b=>{
-  b.onclick=()=>{
-    taskFilter=b.dataset.taskfilter;
-    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===b));
-    renderTasks();
-  };
 });
 
-function saveData(){
+$("avatarPickBtn")?.addEventListener("click",()=>$("avatarFile")?.click());
+
+$("avatarFile").addEventListener("change",e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+  if(f.size>3*1024*1024){
+    toast("圖片請小於 3 MB");
+    e.target.value="";
+    return;
+  }
+  if(f.type&&!f.type.startsWith("image/")){
+    toast("請選擇圖片檔案");
+    e.target.value="";
+    return;
+  }
+  const seq=++avatarSelectSeq;
+  pendingAvatarDataUrl=null;
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent=f.name;
+    nameEl.classList.add("selected");
+    nameEl.title=f.name;
+  }
+  avatarProcessingPromise=new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onerror=()=>{
+      if(seq===avatarSelectSeq){resetPendingAvatar();toast("讀取圖片失敗，請重新選擇");}
+      resolve(null);
+    };
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>{
+        if(seq===avatarSelectSeq){resetPendingAvatar();toast("無法解析此圖片檔案");}
+        resolve(null);
+      };
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const scale=Math.min(1,256/Math.max(img.width,img.height));
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        const url=c.toDataURL("image/jpeg",.75);
+        if(seq===avatarSelectSeq){
+          pendingAvatarDataUrl=url;
+        }
+        resolve(url);
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+});
+
+$("saveAccount").addEventListener("click",async()=>{
+  const saveBtn=$("saveAccount");
+  if(saveBtn)saveBtn.disabled=true;
+  try{
+    if(avatarProcessingPromise){
+      await avatarProcessingPromise;
+    }
+    if(!data.profile)data.profile={nickname:"",avatar:""};
+    data.profile.nickname=$("nickname").value.trim();
+    const updatedAvatar=Boolean(pendingAvatarDataUrl);
+    if(pendingAvatarDataUrl){
+      data.profile.avatar=pendingAvatarDataUrl;
+      renderAvatarBtn();
+    }
+    saveData(true);
+    closeModal("accountModal");
+    toast(updatedAvatar?"個人資料與頭像已更新":"個人資料已儲存");
+  }finally{
+    if(saveBtn)saveBtn.disabled=false;
+  }
+});
+
+$("logoutBtn").addEventListener("click",()=>{
+  closeModal("accountModal");
+  auth.signOut();
+});
+
+// 雲端資料正規化與同步
+function toList(v){
+  if(Array.isArray(v))return v.filter(Boolean);
+  if(v&&typeof v==="object")return Object.values(v).filter(Boolean);
+  return [];
+}
+function normalizeRemote(remote){
+  const safe=remote&&typeof remote==="object"?remote:{};
+  const ts=safe.updatedAt&&typeof safe.updatedAt==="object"&&typeof safe.updatedAt.toMillis==="function"
+    ? safe.updatedAt.toMillis()
+    : Number(safe.updatedAt||0);
+  return {
+    ...cloneDefault(),
+    ...safe,
+    tasks:toList(safe.tasks),
+    classes:toList(safe.classes),
+    events:toList(safe.events),
+    profile:{...defaultData.profile,...(safe.profile||{})},
+    settings:{...defaultData.settings,...(safe.settings||{})},
+    updatedAt:ts
+  };
+}
+
+async function writeToCloud(uid,snapshot){
+  const payload={...snapshot,updatedAt:Date.now()};
+  if(storageBackend==="rtdb"){
+    await rtdb.ref(`users/${uid}/planner/main`).set(payload);
+    return;
+  }
+  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 寫入逾時"}),5000));
+  try{
+    await Promise.race([
+      docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),
+      timeout
+    ]);
+  }catch(e){
+    const code=String(e?.code||"");
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+      await rtdb.ref(`users/${uid}/planner/main`).set(payload);
+      storageBackend="rtdb";
+      return;
+    }
+    throw e;
+  }
+}
+
+async function flushSave(uid,snapshot,ver){
+  if(!currentUser||currentUser.uid!==uid)return;
+  pendingWrites++;
+  try{
+    await writeToCloud(uid,snapshot);
+    if(ver===localVersion)setLocalDirty(uid,false);
+    cloudReady=true;
+    hideSyncError();
+  }catch(e){
+    console.error("Cloud save failed:",e);
+    showSyncError(e,storageBackend);
+  }finally{
+    pendingWrites=Math.max(0,pendingWrites-1);
+  }
+}
+
+function saveData(immediate=false){
   if(!currentUser)return;
   localVersion++;
-  const snapshot=JSON.parse(JSON.stringify(data)), uid=currentUser.uid;
+  data.updatedAt=Date.now();
+  const ver=localVersion;
+  const uid=currentUser.uid;
+  const snapshot=JSON.parse(JSON.stringify(data));
+  writeLocalCache(uid,snapshot);
+  setLocalDirty(uid,true);
+
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
+  if(immediate){
+    flushSave(uid,snapshot,ver);
+  }else{
+    saveTimer=setTimeout(()=>flushSave(uid,snapshot,ver),250);
+  }
+}
+
+function connectRealtimeDb(uid,cached,startLocalVer,prevErr){
+  storageBackend="rtdb";
+  const rtdbRef=rtdb.ref(`users/${uid}/planner/main`);
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Realtime Database 連線逾時"}),6000));
+  Promise.race([rtdbRef.once("value"),timeout]).then(async snap=>{
     if(!currentUser||currentUser.uid!==uid)return;
-    try{
-      await db.collection("users").doc(uid).collection("planner").doc("main").set({
-        ...snapshot,
-        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
-      remoteVersion=localVersion;
-    }catch(e){
-      console.error(e);
-      toast("同步失敗，請檢查網路或 Firestore Rules");
+    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+    if(snap.exists()&&!localChanged){
+      data=normalizeRemote(snap.val());
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
+    }else{
+      const payload=JSON.parse(JSON.stringify(data));
+      payload.updatedAt=Date.now();
+      await rtdbRef.set(payload);
+      data.updatedAt=payload.updatedAt;
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
     }
-  },450);
+    cloudReady=true;
+    hideSyncError();
+    applySettings();
+    renderAll();
+
+    const onVal=s=>{
+      if(!currentUser||currentUser.uid!==uid||!s.exists()||pendingWrites>0||isLocalDirty(uid))return;
+      const remote=normalizeRemote(s.val());
+      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+      data=remote;
+      writeLocalCache(uid,data);
+      cloudReady=true;
+      hideSyncError();
+      applySettings();
+      renderAll();
+    };
+    const onErr=err=>{
+      console.error("RTDB listener error:",err);
+      showSyncError(err,"rtdb");
+    };
+    rtdbRef.on("value",onVal,onErr);
+    unsubscribe=()=>rtdbRef.off("value",onVal);
+  }).catch(err=>{
+    console.error("RTDB init error:",err,prevErr);
+    applySettings();
+    renderAll();
+    showSyncError(err,"rtdb");
+  });
 }
 
 function startSync(user){
-  if(unsubscribe)unsubscribe();
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
   currentUser=user;
+  storageBackend="firestore";
+  cloudReady=false;
   const uid=user.uid;
-  db.collection("users").doc(uid).collection("planner").doc("main").get().then(async snap=>{
+  const cached=readLocalCache(uid);
+  if(cached){
+    data=normalizeRemote(cached);
+  }else{
+    data=cloneDefault();
+  }
+  // 無論雲端是否連線成功，先立即套用設定並渲染畫面
+  applySettings();
+  renderAll();
+
+  const startLocalVer=localVersion;
+  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 連線逾時"}),4500));
+  Promise.race([docRef.get(),timeout]).then(async snap=>{
     if(!currentUser||currentUser.uid!==uid)return;
-    if(snap.exists){
-      const remote=snap.data();
-      data={
-        ...structuredClone(defaultData),...remote,
-        profile:{...defaultData.profile,...(remote.profile||{})},
-        settings:{...defaultData.settings,...(remote.settings||{})}
-      };
+    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+    if(snap.exists&&!localChanged){
+      data=normalizeRemote(snap.data());
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
     }else{
-      data=structuredClone(defaultData);
-      await db.collection("users").doc(uid).collection("planner").doc("main").set(data);
+      const payload=JSON.parse(JSON.stringify(data));
+      payload.updatedAt=Date.now();
+      await docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      data.updatedAt=payload.updatedAt;
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
     }
+    cloudReady=true;
+    hideSyncError();
     applySettings();
     renderAll();
-    if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
-    unsubscribe=db.collection("users").doc(uid).collection("planner").doc("main").onSnapshot(s=>{
+
+    unsubscribe=docRef.onSnapshot(s=>{
       if(!currentUser||currentUser.uid!==uid||!s.exists)return;
-      const remote=s.data();
-      if(remote.updatedAt&&remoteVersion>=localVersion)return;
-      data={
-        ...structuredClone(defaultData),...remote,
-        profile:{...defaultData.profile,...(remote.profile||{})},
-        settings:{...defaultData.settings,...(remote.settings||{})}
-      };
+      if(s.metadata&&s.metadata.hasPendingWrites)return;
+      if(pendingWrites>0||isLocalDirty(uid))return;
+      const remote=normalizeRemote(s.data());
+      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+      data=remote;
+      writeLocalCache(uid,data);
+      cloudReady=true;
+      hideSyncError();
       applySettings();
       renderAll();
-      if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+    },err=>{
+      console.error("Firestore listener error:",err);
+      showSyncError(err,"firestore");
     });
   }).catch(e=>{
-    console.error(e);
-    toast("讀取資料失敗，請檢查 Firestore Rules");
+    const code=String(e?.code||"");
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+      connectRealtimeDb(uid,cached,startLocalVer,e);
+      return;
+    }
+    console.error("Firestore init error:",e);
+    applySettings();
+    renderAll();
+    showSyncError(e,"firestore");
   });
 }
+
+$("retrySyncBtn").onclick=()=>{
+  if(currentUser){
+    toast("正在重新連線…");
+    startSync(currentUser);
+  }
+};
 
 $("loginBtn").onclick=()=>auth.signInWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
 $("registerBtn").onclick=()=>auth.createUserWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
@@ -1581,7 +1989,7 @@ function authError(e){
 }
 
 updateHeaderDate();
-window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav()});
+window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav();});
 auth.onAuthStateChanged(user=>{
   if(user){
     $("authScreen").style.display="none";
@@ -1590,13 +1998,18 @@ auth.onAuthStateChanged(user=>{
     updateHeaderDate();
     startSync(user);
   }else{
-    if(unsubscribe)unsubscribe();
-    unsubscribe=null;currentUser=null;
+    if(typeof unsubscribe==="function")unsubscribe();
+    unsubscribe=null;
+    currentUser=null;
+    cloudReady=false;
+    data=cloneDefault();
+    renderAvatarBtn();
+    hideSyncError();
     $("mainApp").style.display="none";
     $("authScreen").style.display="block";
   }
 });
-window.addEventListener("online",()=>toast("網路已連線"));
+window.addEventListener("online",()=>{toast("網路已連線");if(currentUser)startSync(currentUser);});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(console.warn));
 </script>
 </body>
