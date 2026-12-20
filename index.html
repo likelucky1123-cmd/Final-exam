@@ -1475,15 +1475,14 @@ body.layout-glass .layout-option.active{
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Firebase SDK（使用與專案一致的 10.14.1 相容版，並搭配 sw.js SDK_CACHE 秒載） -->
+<!-- 核心 Firebase SDK（移除啟動時同步阻塞的 Firestore 模組，改為按需延後載入以大幅加速開啟與連線） -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
 // =========================================
-// 1. Firebase Initialization & Config
+// 1. Firebase Initialization & Lazy Firestore
 // =========================================
 const firebaseConfig = {
   apiKey: "AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
@@ -1498,19 +1497,43 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const rtdb = firebase.database();
-const db = firebase.firestore();
 
 // 啟用本機登入狀態保存，重開網站免重新登入
 try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
-// 自動偵測 Firestore 長輪詢，降低手機網路或 VPN 環境卡住的機率
-try { db.settings({ experimentalAutoDetectLongPolling: true }); } catch (_) {}
 
-// 僅在使用到 Firestore 時才延遲啟用 IndexedDB 快取，避免拖慢 RTDB 啟動速度
+// Firestore 按需載入：僅在 RTDB 備援切換或帳號記憶偏好為 Firestore 時才下載解析（約省 340KB 啟動解析成本）
+const FIRESTORE_SDK_URL = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
+let firestoreSdkPromise = null;
+let firestoreDb = null;
 let fsPersistenceAttempted = false;
-function ensureFirestorePersistence() {
-  if (fsPersistenceAttempted) return;
-  fsPersistenceAttempted = true;
-  try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (_) {}
+
+function loadFirestoreSdk() {
+  if (typeof firebase.firestore === "function") return Promise.resolve();
+  if (firestoreSdkPromise) return firestoreSdkPromise;
+  firestoreSdkPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = FIRESTORE_SDK_URL;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      firestoreSdkPromise = null;
+      reject({ code: "unavailable", message: "無法載入 Firestore 模組，請檢查網路連線。" });
+    };
+    document.head.appendChild(s);
+  });
+  return firestoreSdkPromise;
+}
+
+async function getFirestoreDb() {
+  if (firestoreDb) return firestoreDb;
+  await loadFirestoreSdk();
+  firestoreDb = firebase.firestore();
+  try { firestoreDb.settings({ experimentalAutoDetectLongPolling: true }); } catch (_) {}
+  if (!fsPersistenceAttempted) {
+    fsPersistenceAttempted = true;
+    try { firestoreDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (_) {}
+  }
+  return firestoreDb;
 }
 
 // =========================================
@@ -1573,11 +1596,13 @@ let deleteConfirmTimer = null;
 let clearSemConfirmTimer = null;
 let toastTimer = null;
 
-// 雲端同步狀態
+// 雲端同步狀態（搭配增量欄位追蹤，避免每次修改都重傳頭像圖片）
 let storageBackend = "rtdb";
 let syncSessionId = 0;
 let saveDebounceTimer = null;
 let cloudReady = false;
+let cloudHasFullDoc = false;
+let dirtyScopes = new Set();
 let localVersion = 0;
 let pendingWrites = 0;
 let optimisticUid = null;
@@ -1790,35 +1815,65 @@ function hideSyncError() {
   if (banner) banner.classList.remove("show");
 }
 
-// 寫入雲端：優先使用目前連線的資料庫，失敗時自動切換另一座資料庫重試
-async function writeToCloud(uid, snapshot) {
-  const clean = JSON.parse(JSON.stringify(snapshot));
+// 寫入雲端：若已有完整雲端文件則只送出變更欄位（跳過頭像等大欄位），失敗時自動以完整快照重試備援資料庫
+async function writeToCloud(uid, fullSnapshot, partialPatch) {
+  const cleanFull = JSON.parse(JSON.stringify(fullSnapshot));
+  const cleanPatch = partialPatch ? JSON.parse(JSON.stringify(partialPatch)) : null;
   const withTimeout = (p, ms) => Promise.race([
     p, new Promise((_, rej) => setTimeout(() => rej({ code: "unavailable", message: "雲端寫入逾時，資料已暫存於本機。" }), ms))
   ]);
-  const writeBackend = name => {
+
+  const writeBackend = async (name, allowPartial) => {
     if (name === "rtdb") {
-      return withTimeout(rtdb.ref(`users/${uid}/planner/main`).set(clean), 5000).then(() => "rtdb");
+      const ref = rtdb.ref(`users/${uid}/planner/main`);
+      if (allowPartial && cleanPatch) {
+        await withTimeout(ref.update(cleanPatch), 5000);
+      } else {
+        await withTimeout(ref.set(cleanFull), 5000);
+      }
+      return "rtdb";
     }
-    ensureFirestorePersistence();
-    return withTimeout(
-      db.collection("users").doc(uid).collection("planner").doc("main")
-        .set({ ...clean, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
-      5000
-    ).then(() => "firestore");
+    const fsDb = await getFirestoreDb();
+    const docRef = fsDb.collection("users").doc(uid).collection("planner").doc("main");
+    if (allowPartial && cleanPatch) {
+      try {
+        await withTimeout(docRef.update({
+          ...cleanPatch,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }), 5000);
+      } catch (updErr) {
+        if (updErr && updErr.code === "not-found") {
+          await withTimeout(docRef.set({
+            ...cleanFull,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }), 5000);
+        } else {
+          throw updErr;
+        }
+      }
+    } else {
+      await withTimeout(docRef.set({
+        ...cleanFull,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }), 5000);
+    }
+    return "firestore";
   };
 
   const first = storageBackend === "firestore" ? "firestore" : "rtdb";
   const second = first === "rtdb" ? "firestore" : "rtdb";
 
   try {
-    const used = await writeBackend(first);
+    const used = await writeBackend(first, cloudHasFullDoc && Boolean(cleanPatch));
+    cloudHasFullDoc = true;
     savePreferredBackend(uid, used);
     return used;
   } catch (firstErr) {
     try {
-      const used = await writeBackend(second);
+      // 切換備援資料庫時一律寫入完整資料，避免目標資料庫缺欄位
+      const used = await writeBackend(second, false);
       storageBackend = used;
+      cloudHasFullDoc = true;
       savePreferredBackend(uid, used);
       return used;
     } catch (_) {
@@ -1827,11 +1882,23 @@ async function writeToCloud(uid, snapshot) {
   }
 }
 
-function saveData(delayMs = 0) {
+function recordDirtyScope(scope) {
+  if (!scope) {
+    dirtyScopes.clear();
+    dirtyScopes.add("*");
+    return;
+  }
+  if (dirtyScopes.has("*")) return;
+  if (Array.isArray(scope)) scope.forEach(s => dirtyScopes.add(s));
+  else dirtyScopes.add(scope);
+}
+
+function saveData(delayMs = 0, scope = null) {
   const uid = (currentUser && currentUser.uid) || optimisticUid;
   if (!uid) return;
   data.updatedAt = Date.now();
   localVersion++;
+  recordDirtyScope(scope);
   const snapshot = JSON.parse(JSON.stringify(data));
 
   // 任何變更都立刻寫入本機快取並標記待同步，確保重整不遺失
@@ -1849,10 +1916,23 @@ function saveData(delayMs = 0) {
     if (!currentUser || currentUser.uid !== uid) return;
     const myVersion = localVersion;
     const latestSnapshot = JSON.parse(JSON.stringify(data));
+    const scopesToWrite = new Set(dirtyScopes);
+    dirtyScopes.clear();
+
+    let partialPatch = null;
+    if (cloudHasFullDoc && scopesToWrite.size > 0 && !scopesToWrite.has("*")) {
+      partialPatch = { updatedAt: latestSnapshot.updatedAt };
+      scopesToWrite.forEach(k => {
+        if (Object.prototype.hasOwnProperty.call(latestSnapshot, k)) {
+          partialPatch[k] = latestSnapshot[k];
+        }
+      });
+    }
+
     pendingWrites++;
     updateSyncStatus("busy", "正在同步…");
 
-    writeToCloud(uid, latestSnapshot)
+    writeToCloud(uid, latestSnapshot, partialPatch)
       .then(usedBackend => {
         if (!currentUser || currentUser.uid !== uid) return;
         pendingWrites = Math.max(0, pendingWrites - 1);
@@ -1865,6 +1945,8 @@ function saveData(delayMs = 0) {
       })
       .catch(err => {
         if (!currentUser || currentUser.uid !== uid) return;
+        // 寫入失敗時把本次變更欄位放回佇列，確保下次重試不遺失
+        scopesToWrite.forEach(k => recordDirtyScope(k));
         pendingWrites = Math.max(0, pendingWrites - 1);
         console.error("saveData failed:", err);
         showSyncError(err);
@@ -1884,6 +1966,7 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
   storageBackend = backend;
   savePreferredBackend(uid, backend);
   cloudReady = true;
+  if (exists) cloudHasFullDoc = true;
   hideSyncError();
   const label = backend === "rtdb" ? "Realtime Database" : "Firestore";
 
@@ -1893,14 +1976,21 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
     const snapshot = JSON.parse(JSON.stringify(data));
     snapshot.updatedAt = Date.now();
     writeLocalCache(uid, snapshot);
+    pendingWrites++;
     updateSyncStatus("busy", "正在補同步本機資料…");
     writeFn(snapshot)
       .then(() => {
+        pendingWrites = Math.max(0, pendingWrites - 1);
+        cloudHasFullDoc = true;
+        dirtyScopes.clear();
         setLocalDirty(uid, false);
         const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
         updateSyncStatus("ok", `已同步（${label} · ${t}）`);
       })
-      .catch(err => showSyncError(err));
+      .catch(err => {
+        pendingWrites = Math.max(0, pendingWrites - 1);
+        showSyncError(err);
+      });
   } else if (exists) {
     data = normalizeRemote(rawVal);
     ensureLegacyClassesTagged(false);
@@ -1912,7 +2002,9 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
     // 全新帳號初始化雲端節點
     data = cloneDefault();
     writeLocalCache(uid, data);
-    writeFn({ ...data, updatedAt: Date.now() }).catch(err => console.warn("Init write warn:", err));
+    writeFn({ ...data, updatedAt: Date.now() })
+      .then(() => { cloudHasFullDoc = true; })
+      .catch(err => console.warn("Init write warn:", err));
     updateSyncStatus("ok", `已建立雲端空間（${label}）`);
   }
 
@@ -1921,8 +2013,9 @@ function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writ
   renderAll();
 }
 
-// 單一長連線＋並發備援競速：已有紀錄直接單連線（少一輪探測），首次登入雙邊同時競速
-function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
+// 單一長連線＋RTDB HTTP/2 並行預讀取＋按需 Firestore 備援競速
+function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
+  const uid = user.uid;
   let winner = null;
   let startedRtdb = false;
   let startedFs = false;
@@ -1931,13 +2024,22 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
   let altTimer = null;
   let emptyHoldTimer = null;
   let emptyCandidate = null;
+  let restAbort = null;
   let lastErr = null;
   let failCount = 0;
   const bothStartedAtOnce = !preferredBackend;
 
+  const abortRest = () => {
+    if (restAbort) {
+      try { restAbort.abort(); } catch (_) {}
+      restAbort = null;
+    }
+  };
+
   const cleanupLoser = chosen => {
     clearTimeout(altTimer);
     clearTimeout(emptyHoldTimer);
+    abortRest();
     if (chosen === "rtdb" && offFs) { offFs(); offFs = null; }
     if (chosen === "firestore" && offRtdb) { offRtdb(); offRtdb = null; }
   };
@@ -1960,7 +2062,6 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
         }, 350);
         return;
       }
-      // 兩邊皆空，採用先回覆的那一邊
       lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
       return;
     }
@@ -1984,6 +2085,29 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
     else if (failCount >= 2) showSyncError(lastErr || err);
   };
 
+  // 使用已快取的 ID Token 並行執行 HTTP/2 GET，往往比 RTDB WebSocket 首次握手更快取得資料
+  const tryRtdbRestFastRead = writeFn => {
+    if (typeof fetch !== "function" || !firebaseConfig.databaseURL) return;
+    restAbort = typeof AbortController === "function" ? new AbortController() : null;
+    const signal = restAbort ? restAbort.signal : undefined;
+    user.getIdToken(false)
+      .then(token => {
+        if (!token || winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return null;
+        const url = `${firebaseConfig.databaseURL}/users/${encodeURIComponent(uid)}/planner/main.json?auth=${encodeURIComponent(token)}`;
+        return fetch(url, { cache: "no-store", signal });
+      })
+      .then(res => {
+        if (!res || !res.ok || winner || sessionId !== syncSessionId) return null;
+        return res.json();
+      })
+      .then(rawVal => {
+        // 僅在確實讀到資料時提前顯示並鎖定，若為 null 則交由即時監聽確認，避免誤初始化
+        if (rawVal === null || rawVal === undefined || winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+        handleCandidate("rtdb", true, rawVal, writeFn);
+      })
+      .catch(() => {});
+  };
+
   const startBackend = backend => {
     if (backend === "rtdb") {
       if (startedRtdb) return;
@@ -1997,6 +2121,7 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
           return;
         }
         if (winner !== "rtdb" || !snap.exists() || pendingWrites > 0 || isLocalDirty(uid)) return;
+        cloudHasFullDoc = true;
         const remote = normalizeRemote(snap.val());
         if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
         data = remote;
@@ -2013,49 +2138,55 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
       const onErr = err => handleErr("rtdb", err);
       offRtdb = () => { try { ref.off("value", onVal); } catch (_) {} };
       ref.on("value", onVal, onErr);
+      tryRtdbRestFastRead(writeFn);
     } else {
       if (startedFs) return;
       startedFs = true;
-      ensureFirestorePersistence();
-      const docRef = db.collection("users").doc(uid).collection("planner").doc("main");
-      const writeFn = p => docRef.set({
-        ...JSON.parse(JSON.stringify(p)),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      const unsub = docRef.onSnapshot(s => {
-        if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-        if (!winner) {
-          handleCandidate("firestore", s.exists, s.data(), writeFn);
-          return;
-        }
-        if (winner !== "firestore" || !s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
-        if (pendingWrites > 0 || isLocalDirty(uid)) return;
-        const remote = normalizeRemote(s.data());
-        if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
-        data = remote;
-        ensureLegacyClassesTagged(false);
-        const cleared = checkSemesterExpiry(true);
-        if (!cleared) writeLocalCache(uid, data);
-        cloudReady = true;
-        hideSyncError();
-        const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-        updateSyncStatus("ok", `已同步（Firestore · ${t}）`);
-        applySettings();
-        renderAll();
-      }, err => handleErr("firestore", err));
-      offFs = unsub;
+      getFirestoreDb()
+        .then(fsDb => {
+          if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+          const docRef = fsDb.collection("users").doc(uid).collection("planner").doc("main");
+          const writeFn = p => docRef.set({
+            ...JSON.parse(JSON.stringify(p)),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          const unsub = docRef.onSnapshot(s => {
+            if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
+            if (!winner) {
+              handleCandidate("firestore", s.exists, s.data(), writeFn);
+              return;
+            }
+            if (winner !== "firestore" || !s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
+            if (pendingWrites > 0 || isLocalDirty(uid)) return;
+            cloudHasFullDoc = true;
+            const remote = normalizeRemote(s.data());
+            if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
+            data = remote;
+            ensureLegacyClassesTagged(false);
+            const cleared = checkSemesterExpiry(true);
+            if (!cleared) writeLocalCache(uid, data);
+            cloudReady = true;
+            hideSyncError();
+            const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+            updateSyncStatus("ok", `已同步（Firestore · ${t}）`);
+            applySettings();
+            renderAll();
+          }, err => handleErr("firestore", err));
+          offFs = unsub;
+        })
+        .catch(err => handleErr("firestore", err));
     }
   };
 
   if (preferredBackend === "rtdb" || preferredBackend === "firestore") {
     startBackend(preferredBackend);
-    // 超過 1 秒主連線尚未回應，同步啟動備援資料庫競速，不中斷原連線
+    // 超過 1.2 秒主連線仍未回應才啟動備援資料庫競速，平時不會下載或初始化 Firestore
     altTimer = setTimeout(() => {
       if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
       startBackend(preferredBackend === "rtdb" ? "firestore" : "rtdb");
-    }, 1000);
+    }, 1200);
   } else {
-    // 首次連線：同時啟動 RTDB 與 Firestore 並發競速
+    // 首次連線：同時啟動 RTDB（含 REST 預讀）與 Firestore 並發競速
     startBackend("rtdb");
     startBackend("firestore");
   }
@@ -2063,6 +2194,7 @@ function attachFastSync(uid, sessionId, startLocalVer, preferredBackend) {
   unsubscribe = () => {
     clearTimeout(altTimer);
     clearTimeout(emptyHoldTimer);
+    abortRest();
     if (offRtdb) { offRtdb(); offRtdb = null; }
     if (offFs) { offFs(); offFs = null; }
   };
@@ -2075,6 +2207,7 @@ function startSync(user) {
   optimisticUid = null;
   optimisticEmail = "";
   cloudReady = false;
+  cloudHasFullDoc = false;
   const uid = user.uid;
   writeLastUser(user);
 
@@ -2100,7 +2233,7 @@ function startSync(user) {
   const startLocalVer = localVersion;
   const remembered = readPreferredBackend(uid);
   if (remembered) storageBackend = remembered;
-  attachFastSync(uid, sessionId, startLocalVer, remembered);
+  attachFastSync(user, sessionId, startLocalVer, remembered);
 }
 
 // =========================================
@@ -2204,7 +2337,7 @@ function ensureLegacyClassesTagged(shouldPersist = false) {
       changed = true;
     }
   });
-  if (changed && shouldPersist) saveData();
+  if (changed && shouldPersist) saveData(0, "classes");
 }
 
 function syncSelectedWeekToCurrent(force = false) {
@@ -2225,7 +2358,7 @@ function checkSemesterExpiry(allowSave = true) {
   const hadClasses = (data.classes || []).length > 0;
   data.classes = [];
   data.semester.clearedForEnd = metrics.endIso;
-  if (allowSave && (currentUser || optimisticUid)) saveData();
+  if (allowSave && (currentUser || optimisticUid)) saveData(0, ["classes", "semester"]);
   if (hadClasses) toast("學期已結束，系統已自動清空課表課程。");
   return true;
 }
@@ -2257,7 +2390,7 @@ function copyPrevWeekClasses() {
   }
   const clones = prev.map(c => ({ ...c, id: genId("cls"), week }));
   data.classes = [...(data.classes || []), ...clones];
-  saveData();
+  saveData(0, "classes");
   renderAll();
   toast(`已複製第 ${week - 1} 週的 ${clones.length} 堂課程至第 ${week} 週`);
 }
@@ -2482,7 +2615,7 @@ function toggleTask(id, checked) {
   const item = (data.tasks || []).find(t => t.id === id);
   if (!item) return;
   item.done = checked;
-  saveData();
+  saveData(0, "tasks");
   renderAll();
 }
 
@@ -2779,7 +2912,7 @@ function setSetting(key, val) {
   data.settings[key] = val;
   if (key === "theme") data.settings.custom = null;
   applySettings();
-  saveData();
+  saveData(0, "settings");
 }
 
 function renderAll() {
@@ -2980,7 +3113,7 @@ function editItem(type, id) {
     const idx = arr.findIndex(x => x.id === id);
     if (idx >= 0) arr.splice(idx, 1);
     closeModal("editorModal");
-    saveData();
+    saveData(0, type === "task" ? "tasks" : type === "class" ? "classes" : "events");
     renderAll();
     toast("已刪除項目");
   };
@@ -3018,7 +3151,7 @@ function openSemesterModal() {
     }
     data.semester = { start: "", end: "", clearedForEnd: "" };
     closeModal("semesterModal");
-    saveData();
+    saveData(0, "semester");
     renderAll();
     toast("已清除學期設定");
   };
@@ -3067,13 +3200,14 @@ $("editorForm").onsubmit = e => {
     selectedWeekday = obj.day;
   }
 
+  const scope = editing.type === "task" ? "tasks" : editing.type === "class" ? "classes" : "events";
   const arr = editing.type === "task" ? data.tasks : editing.type === "class" ? data.classes : data.events;
   const idx = arr.findIndex(x => x.id === obj.id);
   if (idx >= 0) arr[idx] = obj;
   else arr.push(obj);
 
   closeModal("editorModal");
-  saveData();
+  saveData(0, scope);
   renderAll();
   toast("已儲存");
 };
@@ -3104,8 +3238,8 @@ $("semesterForm").onsubmit = e => {
   data.semester = { start, end, clearedForEnd: prevCleared };
   syncSelectedWeekToCurrent(true);
   closeModal("semesterModal");
-  checkSemesterExpiry(false);
-  saveData();
+  const cleared = checkSemesterExpiry(false);
+  saveData(0, cleared ? ["classes", "semester"] : "semester");
   renderAll();
   toast("學期設定已儲存");
 };
@@ -3116,21 +3250,21 @@ $("semesterForm").onsubmit = e => {
     const c = data.settings.custom || (data.settings.custom = {});
     c[key] = $(id).value;
     applySettings();
-    // 連續拖曳色盤時節流 180ms 寫入雲端，避免大量請求塞住連線
-    saveData(180);
+    // 連續拖曳色盤時節流 180ms 並僅寫入 settings 欄位，避免大量請求與頭像重傳
+    saveData(180, "settings");
   });
 });
 
 $("motionSelect").onchange = e => {
   data.settings.motion = e.target.value;
   applySettings();
-  saveData();
+  saveData(0, "settings");
 };
 
 $("resetColors").onclick = () => {
   data.settings.custom = null;
   applySettings();
-  saveData();
+  saveData(0, "settings");
   toast("已重設為所選主題顏色");
 };
 
@@ -3236,7 +3370,7 @@ $("saveAccount").onclick = async () => {
     data.profile.avatar = pendingAvatar;
   }
   updateAccountButton();
-  saveData();
+  saveData(0, "profile");
   closeModal("accountModal");
   toast("個人資料已儲存");
 };
@@ -3314,9 +3448,11 @@ $("registerBtn").onclick = () => {
 updateHeaderDate();
 renderNav();
 
-// 樂觀秒開：若本機已有上次登入帳號與快取，不等 Firebase Auth 驗證即可先顯示主畫面並預熱 RTDB 連線
+// 樂觀秒開：若本機已有上次登入帳號與快取，不等 Firebase Auth 驗證即可先顯示主畫面並預熱對應資料庫
 const cachedLastUser = readLastUser();
 if (cachedLastUser) {
+  const pref = readPreferredBackend(cachedLastUser.uid);
+  if (pref === "firestore") loadFirestoreSdk().catch(() => {});
   const cachedData = readLocalCache(cachedLastUser.uid);
   if (cachedData) {
     try { rtdb.goOnline(); } catch (_) {}
@@ -3353,6 +3489,8 @@ auth.onAuthStateChanged(user => {
     selectedWeek = null;
     storageBackend = "rtdb";
     cloudReady = false;
+    cloudHasFullDoc = false;
+    dirtyScopes.clear();
     data = cloneDefault();
     hideSyncError();
     updateSyncStatus("idle", "尚未連線");
