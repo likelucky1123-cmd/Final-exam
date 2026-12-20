@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee8df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Moonlight">
+<title>Moonlight 2.0</title>
+<link rel="icon" type="image/jpeg" href="./IMG_9402.jpeg">
+<link rel="apple-touch-icon" href="./IMG_9402.jpeg">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   1. Design Tokens & Base Reset
+   ========================================= */
+:root{
+  --bg:#f3efe9;
+  --surface:#fffdf9;
+  --surface2:#ebe4da;
+  --text:#514a43;
+  --muted:#91877c;
+  --accent:#9b8874;
+  --accentText:#fff;
+  --line:#e8e0d6;
+  --shadow:0 10px 30px rgba(80,65,48,.065);
+  --shadow-sm:0 2px 8px rgba(80,65,48,.05);
+  --radius:22px;
+  --motion:260ms;
+  --font-sans:"DM Sans","Noto Sans TC",sans-serif;
+  --font-serif:"Noto Serif TC",Georgia,serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  transition:background var(--motion),color var(--motion);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* =========================================
+   2. App Container & Topbar
+   ========================================= */
+.app{
+  position:relative;
+  max-width:1160px;
+  margin:auto;
+  padding:20px 24px 112px;
+  transition:all var(--motion);
+  z-index:1;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:24px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.moonmark{
+  width:40px;height:40px;border-radius:14px;
+  background:var(--surface2);
+  display:grid;place-items:center;
+  font-size:19px;flex-shrink:0;
+}
+.brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:600}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:2px}
+#mainApp:not(.home-active) .brand small{display:none}
+
+.top-actions{display:flex;gap:8px;align-items:center}
+
+/* 右上角精巧日期膠囊（僅顯示月/日，如 12/8） */
+.header-date{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:24px;
+  padding:0 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  line-height:1;
+  white-space:nowrap;
+  letter-spacing:.03em;
+  font-variant-numeric:tabular-nums;
+}
+
+.avatar{
+  appearance:none;-webkit-appearance:none;
+  padding:0;margin:0;
+  width:38px;height:38px;min-width:38px;flex:0 0 38px;
+  border-radius:50%;
+  background:var(--surface2);
+  display:grid;place-items:center;
+  overflow:hidden;
+  border:1px solid var(--line);
+  isolation:isolate;
+  transition:transform .18s ease,border-color .18s ease;
+}
+.avatar:hover{transform:scale(1.04);border-color:var(--accent)}
+.avatar img{
+  display:block;width:100%;height:100%;
+  aspect-ratio:1/1;object-fit:cover;object-position:center;
+  border-radius:50%;clip-path:circle(50%);
+}
+
+/* =========================================
+   3. Greeting (Home Page Only) & Pages
+   ========================================= */
+.greeting{margin:0 0 24px}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.greeting h2{
+  font-size:clamp(26px,3.8vw,36px);
+  margin:6px 0 8px;
+  font-weight:600;
+  letter-spacing:-.03em;
+  line-height:1.2;
+}
+.greeting p{margin:0;color:var(--muted);font-size:14px}
+
+.page{display:none;animation:fade var(--motion) ease both}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* =========================================
+   4. Grid, Cards & Sections (Base)
+   ========================================= */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}
+.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-12{grid-column:span 12}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:var(--shadow);
+  transition:background var(--motion),border-color var(--motion),box-shadow var(--motion),transform var(--motion);
+}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:600;letter-spacing:.01em}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 18px;
+}
+.card .section-head{margin:0 0 16px}
+.section-head h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.section-head h3{margin:0;font-size:15px;font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{
+  background:var(--surface2);
+  border-radius:16px;
+  padding:16px;
+  transition:background var(--motion),border-color var(--motion);
+}
+.stat strong{font-size:28px;display:block;font-weight:600;line-height:1.15;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* =========================================
+   5. Refined Button & Control System
+   (All buttons outside bottom nav)
+   ========================================= */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:38px;
+  padding:0 16px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:var(--accent);
+  color:var(--accentText);
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:.01em;
+  line-height:1;
+  white-space:nowrap;
+  flex-shrink:0;
+  box-shadow:var(--shadow-sm);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .15s ease,box-shadow .18s ease,opacity .18s ease;
+}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+
+.btn.secondary{
+  background:var(--surface2);
+  color:var(--text);
+  border-color:color-mix(in srgb,var(--line) 85%,transparent);
+  box-shadow:none;
+}
+.btn.secondary:hover{
+  background:color-mix(in srgb,var(--surface2) 72%,var(--accent) 12%);
+  border-color:color-mix(in srgb,var(--accent) 35%,var(--line));
+}
+
+.btn.ghost{
+  background:transparent;
+  color:var(--muted);
+  border-color:var(--line);
+  box-shadow:none;
+}
+.btn.ghost:hover{
+  color:var(--text);
+  background:var(--surface2);
+}
+
+.btn.danger{
+  background:#b85d58;
+  color:#fff;
+  box-shadow:none;
+}
+.btn.danger:hover{background:#a54f4a}
+.btn.danger.confirming{
+  background:#8f322e;
+  box-shadow:0 0 0 3px rgba(184,93,88,.25);
+}
+
+.btn.smallbtn{
+  height:30px;
+  padding:0 12px;
+  font-size:12px;
+  border-radius:999px;
+}
+
+/* 快速新增按鈕區（首頁） */
+.quick-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+.quick-btn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  height:46px;
+  padding:0 15px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--surface2);
+  color:var(--text);
+  font-size:13.5px;
+  font-weight:500;
+  transition:all .18s ease;
+}
+.quick-btn.primary{
+  background:var(--accent);
+  color:var(--accentText);
+  border-color:transparent;
+  box-shadow:var(--shadow-sm);
+}
+.quick-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.quick-btn:active{transform:scale(.98)}
+.quick-btn .qb-left{display:inline-flex;align-items:center;gap:9px}
+.quick-btn .qb-plus{
+  width:22px;height:22px;border-radius:8px;
+  display:inline-grid;place-items:center;
+  font-size:15px;line-height:1;
+  background:color-mix(in srgb,currentColor 14%,transparent);
+}
+.quick-btn .qb-arrow{font-size:14px;opacity:.65}
+
+/* 精巧圖示按鈕（列表編輯、關閉視窗、月曆翻頁） */
+.icon-btn{
+  width:32px;height:32px;
+  min-width:32px;min-height:32px;
+  padding:0;
+  border-radius:10px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  display:inline-grid;
+  place-items:center;
+  font-size:15px;
+  line-height:1;
+  flex-shrink:0;
+  transition:background .16s ease,color .16s ease,border-color .16s ease,transform .15s ease;
+}
+.icon-btn:hover{
+  background:var(--surface2);
+  color:var(--text);
+  border-color:var(--line);
+}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.bordered{
+  background:var(--surface);
+  border-color:var(--line);
+  color:var(--text);
+}
+.icon-btn.bordered:hover{
+  background:var(--surface2);
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+}
+
+/* 篩選與星期分頁按鈕列 */
+.tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  font-size:12.5px;
+  font-weight:500;
+  line-height:1;
+  white-space:nowrap;
+  transition:all .18s ease;
+}
+.tab:hover{
+  color:var(--text);
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+}
+.tab.active{
+  background:var(--accent);
+  color:var(--accentText);
+  border-color:var(--accent);
+  box-shadow:var(--shadow-sm);
+}
+
+/* 設定頁專用選擇器（主題網格 & 排版卡片） */
+.choice-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.choice-pill{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  height:40px;
+  padding:0 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  font-size:13px;
+  font-weight:500;
+  text-align:left;
+  transition:all .18s ease;
+}
+.choice-pill:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.choice-pill.active{
+  background:var(--surface2);
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.theme-dot{
+  width:16px;height:16px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.12);
+  flex-shrink:0;
+}
+
+.layout-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+}
+.layout-option{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  width:100%;
+  padding:11px 14px;
+  border-radius:13px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  text-align:left;
+  transition:all .18s ease;
+}
+.layout-option strong{font-size:13.5px;font-weight:600}
+.layout-option span{font-size:11.5px;color:var(--muted);line-height:1.4}
+.layout-option:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.layout-option.active{
+  background:var(--surface2);
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+
+/* 自訂色彩精巧網格 */
+.color-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0 16px;
+}
+.color-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--bg);
+}
+.color-item label{margin:0;font-size:12.5px;color:var(--text)}
+.color-item input[type="color"]{
+  width:28px;height:28px;
+  padding:0;border:1px solid var(--line);
+  border-radius:8px;background:transparent;
+  cursor:pointer;overflow:hidden;flex-shrink:0;
+}
+.color-item input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+.color-item input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px}
+
+/* =========================================
+   6. List Items, Forms & Calendar
+   ========================================= */
+.item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.item:last-child{border-bottom:0}
+.item-main{flex:1;min-width:0;cursor:pointer}
+.item-title{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.item-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.check{accent-color:var(--accent);width:17px;height:17px;cursor:pointer;flex-shrink:0}
+.done .item-title{text-decoration:line-through;color:var(--muted)}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:13px}
+
+input,textarea,select{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:14px;
+  transition:border-color .18s ease,background .18s ease;
+}
+textarea{min-height:86px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.calendar-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.calendar-head strong{font-size:15px;font-weight:600;letter-spacing:.02em}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday,.day{font-size:12px;text-align:center;padding:8px 0}
+.weekday{color:var(--muted);font-weight:500}
+.day{
+  border:0;border-radius:12px;
+  background:transparent;color:var(--text);
+  position:relative;min-height:38px;
+  transition:background .15s ease,color .15s ease;
+}
+.day:hover:not(.muted-day):not(.selected){background:var(--surface2)}
+.day.muted-day{opacity:.3;pointer-events:none}
+.day.today{background:var(--surface2);font-weight:700}
+.day.selected{background:var(--accent);color:var(--accentText);font-weight:600}
+.day.has-event:after{
+  content:"";width:4px;height:4px;border-radius:50%;
+  background:var(--accent);position:absolute;bottom:4px;left:calc(50% - 2px);
+}
+.day.selected.has-event:after{background:var(--accentText)}
+
+/* =========================================
+   7. Bottom Navigation (Preserved)
+   ========================================= */
+.nav-bottom{
+  position:fixed!important;display:flex!important;visibility:visible!important;
+  z-index:999;bottom:0;left:0;right:0;
+  padding:9px 14px calc(10px + env(safe-area-inset-bottom));
+  justify-content:center;pointer-events:none;
+}
+.nav-inner{
+  pointer-events:auto;display:flex;align-items:center;gap:5px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
+  border-radius:23px;padding:6px;
+  width:min(calc(100% - 4px),520px);min-height:68px;
+  box-shadow:0 9px 28px rgba(50,40,30,.14);
+  justify-content:space-between;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.nav-link{
+  position:relative;appearance:none;border:0;background:transparent;
+  color:var(--muted);padding:0;border-radius:17px;font-size:0;
+  display:grid;place-items:center;flex:1 1 0;min-width:0;
+  height:54px;min-height:54px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-link svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.nav-link.active{
+  background:var(--surface2);color:var(--accent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.nav-link.active svg{transform:translateY(-1px);stroke-width:2.15}
+.nav-link.active:after{
+  content:"";position:absolute;bottom:5px;width:4px;height:4px;
+  border-radius:50%;background:var(--accent);
+}
+.nav-link:active{transform:scale(.94)}
+.nav-top,.nav-side{display:none!important}
+
+/* =========================================
+   8. THREE DISTINCT STRUCTURAL LAYOUTS
+   ========================================= */
+
+/* --- 排版 A：簡約卡片式 (Minimal Card Grid) ---
+   整齊的 12 欄卡片網格、充裕留白、柔和立體陰影 */
+body.layout-minimal .grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:20px;
+}
+body.layout-minimal .card{
+  background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--text) 6.5%,transparent),0 2px 6px color-mix(in srgb,var(--text) 3%,transparent);
+}
+body.layout-minimal .stat{
+  background:var(--surface2);
+  border-radius:18px;
+  padding:18px 16px;
+}
+
+/* --- 排版 B：手帳編輯式 (Editorial Magazine) ---
+   雜誌分欄、細線分隔、無卡片框影、襯線編輯文字層次 */
+body.layout-editorial .app{max-width:1080px}
+body.layout-editorial .topbar{
+  padding-bottom:16px;
+  border-bottom:1.5px solid color-mix(in srgb,var(--text) 22%,var(--line));
+  margin-bottom:28px;
+}
+body.layout-editorial .brand h1{
+  font-family:var(--font-serif);
+  font-size:21px;
+  letter-spacing:.06em;
+}
+body.layout-editorial .moonmark{
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:50%;
+}
+body.layout-editorial .greeting{
+  padding-bottom:22px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:28px;
+}
+body.layout-editorial .greeting .eyebrow{
+  letter-spacing:.22em;
+  font-size:10.5px;
+}
+body.layout-editorial .greeting h2{
+  font-family:var(--font-serif);
+  font-weight:600;
+  letter-spacing:.01em;
+}
+body.layout-editorial .section-head{
+  padding-bottom:10px;
+  border-bottom:1px solid color-mix(in srgb,var(--text) 18%,var(--line));
+  margin-bottom:16px;
+}
+body.layout-editorial .section-head h2{
+  font-family:var(--font-serif);
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+body.layout-editorial .card .section-head{
+  border-bottom:1px solid var(--line);
+  padding-bottom:10px;
+  margin-bottom:14px;
+}
+body.layout-editorial .card h3{
+  font-family:var(--font-serif);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+/* 雜誌式雙欄與垂直細線結構 */
+body.layout-editorial .grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:36px;
+  row-gap:28px;
+}
+body.layout-editorial .card{
+  background:transparent;
+  border:0;
+  border-top:2px solid color-mix(in srgb,var(--text) 20%,var(--line));
+  border-radius:0;
+  box-shadow:none;
+  padding:18px 0 8px;
+}
+/* 單獨一張大卡片頁面（待辦、課表、行程、月曆）去頂線改為純紙面編輯感 */
+body.layout-editorial .page > .card{
+  border-top:0;
+  padding:8px 0 12px;
+}
+/* 首頁與設定頁的左欄加入雜誌垂直細線分隔 */
+@media(min-width:761px){
+  body.layout-editorial .grid > .span-8,
+  body.layout-editorial .grid > .span-6:nth-of-type(odd),
+  body.layout-editorial #page-home .grid > .span-6:nth-child(3){
+    padding-right:32px;
+    border-right:1px solid var(--line);
+  }
+  body.layout-editorial .grid > .span-4,
+  body.layout-editorial .grid > .span-6:nth-of-type(even),
+  body.layout-editorial #page-home .grid > .span-6:nth-child(4){
+    padding-left:4px;
+  }
+}
+body.layout-editorial .stats{
+  gap:20px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:16px;
+}
+body.layout-editorial .stat{
+  background:transparent;
+  border-radius:0;
+  border-left:2px solid var(--accent);
+  padding:4px 0 4px 14px;
+}
+body.layout-editorial .stat strong{
+  font-family:var(--font-serif);
+  font-size:32px;
+  font-weight:600;
+}
+body.layout-editorial .item{
+  padding:14px 0;
+  border-bottom:1px dashed color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
+}
+body.layout-editorial .item:last-child{border-bottom:0}
+body.layout-editorial .btn{border-radius:4px}
+body.layout-editorial .btn.smallbtn{border-radius:4px}
+body.layout-editorial .quick-btn{
+  border-radius:4px;
+  background:transparent;
+  border:1px solid color-mix(in srgb,var(--text) 22%,var(--line));
+}
+body.layout-editorial .quick-btn.primary{
+  background:var(--text);
+  color:var(--bg);
+  border-color:var(--text);
+}
+body.layout-editorial .tab{border-radius:4px;background:transparent}
+body.layout-editorial .choice-pill,
+body.layout-editorial .layout-option,
+body.layout-editorial .color-item{border-radius:4px;background:transparent}
+body.layout-editorial .day{border-radius:4px}
+body.layout-editorial .header-date{border-radius:4px;background:transparent}
+
+/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) ---
+   柔和環境光暈背景、半透明毛玻璃卡片、高光細邊與柔和光影 */
+body.layout-glass{
+  background:var(--bg);
+  overflow-x:hidden;
+}
+body.layout-glass::before,
+body.layout-glass::after{
+  content:"";
+  position:fixed;
+  z-index:0;
+  pointer-events:none;
+  border-radius:50%;
+  filter:blur(72px);
+  opacity:.75;
+}
+body.layout-glass::before{
+  width:52vw;height:52vw;max-width:560px;max-height:560px;
+  top:-12vh;left:-10vw;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%);
+}
+body.layout-glass::after{
+  width:58vw;height:58vw;max-width:620px;max-height:620px;
+  bottom:-10vh;right:-12vw;
+  background:radial-gradient(circle,color-mix(in srgb,var(--surface2) 85%,var(--accent) 25%),transparent 72%);
+}
+body.layout-glass .grid{gap:20px}
+body.layout-glass .card{
+  background:color-mix(in srgb,var(--surface) 58%,transparent);
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  border:1px solid color-mix(in srgb,#ffffff 48%,var(--line));
+  border-radius:28px;
+  padding:24px;
+  box-shadow:
+    0 18px 44px color-mix(in srgb,var(--text) 9%,transparent),
+    inset 0 1px 0 color-mix(in srgb,#ffffff 55%,transparent);
+}
+body.layout-glass .stat{
+  background:color-mix(in srgb,var(--surface) 46%,transparent);
+  border:1px solid color-mix(in srgb,#ffffff 42%,var(--line));
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:20px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 45%,transparent);
+}
+body.layout-glass .moonmark,
+body.layout-glass .header-date,
+body.layout-glass .tab,
+body.layout-glass .quick-btn:not(.primary),
+body.layout-glass .choice-pill,
+body.layout-glass .layout-option,
+body.layout-glass .color-item,
+body.layout-glass input,
+body.layout-glass textarea,
+body.layout-glass select{
+  background:color-mix(in srgb,var(--surface) 52%,transparent);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-color:color-mix(in srgb,#ffffff 40%,var(--line));
+}
+body.layout-glass .btn{border-radius:999px}
+body.layout-glass .quick-btn{border-radius:18px}
+body.layout-glass .nav-inner{
+  background:color-mix(in srgb,var(--surface) 64%,transparent);
+  border:1px solid color-mix(in srgb,#ffffff 45%,var(--line));
+  backdrop-filter:blur(26px) saturate(160%);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);
+  box-shadow:0 14px 36px color-mix(in srgb,var(--text) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#ffffff 50%,transparent);
+}
+body.layout-glass .modal{
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:blur(28px) saturate(150%);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);
+  border:1px solid color-mix(in srgb,#ffffff 45%,var(--line));
+}
+
+/* =========================================
+   9. Modals, Auth & Toast
+   ========================================= */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(30,26,22,.36);
+  backdrop-filter:blur(4px);
+  z-index:1000;align-items:center;justify-content:center;padding:18px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(520px,100%);max-height:90vh;overflow:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:24px;padding:24px;
+  box-shadow:0 24px 70px rgba(0,0,0,.22);
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;
+}
+.modal-head h3{margin:0;font-size:18px;font-weight:600}
+.modal-actions{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:20px;padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.setting-block{padding:16px 0;border-top:1px solid var(--line);margin-top:16px}
+.setting-block h3{margin:0 0 10px;font-size:14.5px}
+
+.auth-wrap{max-width:420px;margin:8vh auto;padding:20px}
+.auth-wrap .card{padding:28px}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+
+.toast{
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%);
+  z-index:1100;background:var(--text);color:var(--surface);
+  padding:9px 18px;border-radius:999px;font-size:12.5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;
+}
+.toast.show{display:block}
+
+/* =========================================
+   10. Responsive Adjustments
+   ========================================= */
+@media(max-width:760px){
+  .app{padding:16px 16px 104px}
+  .grid,body.layout-minimal .grid,body.layout-glass .grid,body.layout-editorial .grid{gap:14px}
+  .span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}
+  .card,body.layout-minimal .card,body.layout-glass .card{padding:18px;border-radius:20px}
+  body.layout-editorial .card{padding:16px 0 6px;border-radius:0}
+  .greeting h2{font-size:27px}
+  .topbar{margin-bottom:18px}
+  .quick-actions{grid-template-columns:1fr 1fr}
+  .quick-btn{height:42px;padding:0 12px;font-size:13px}
+  .quick-btn .qb-arrow{display:none}
+  .nav-bottom{padding-left:10px;padding-right:10px}
+  .nav-inner{width:100%;min-height:66px;gap:4px;padding:6px}
+  .nav-link{height:52px;min-height:52px}
+  .nav-link svg{width:21px;height:21px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="layout-minimal">
+
+<!-- 登入 / 註冊畫面 -->
+<div id="authScreen" class="auth-wrap" style="display:none">
+  <div class="card">
+    <div class="brand" style="margin-bottom:22px">
+      <div class="moonmark">☾</div>
+      <div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div>
+    </div>
+    <h2 style="margin:0 0 6px;font-size:22px">歡迎回來</h2>
+    <p class="muted small" style="margin:0 0 18px">登入後即可同步你的行事曆與個人設定。</p>
+    <div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field"><label>密碼</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
+    <div class="auth-actions">
+      <button class="btn" id="loginBtn">登入</button>
+      <button class="btn secondary" id="registerBtn">建立帳號</button>
+    </div>
+    <p class="small muted" id="authMessage" style="margin:16px 0 0;line-height:1.5">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
+  </div>
+</div>
+
+<!-- 主應用程式 -->
+<div id="mainApp" class="home-active" style="display:none">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="moonmark">☾</div>
+        <div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div>
+      </div>
+      <div class="top-actions">
+        <div class="header-date" id="headerTodayDate"></div>
+        <button class="avatar" id="accountBtn" title="帳號設定" aria-label="帳號設定">✦</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 首頁（專屬問候標題僅於此頁顯示） -->
+      <section class="page active" id="page-home">
+        <section class="greeting">
+          <div class="eyebrow" id="todayLabel"></div>
+          <h2 id="greetingTitle">讓生活慢慢有序。</h2>
+          <p>把想做的事，好好安放在每一天。</p>
+        </section>
+
+        <div class="grid">
+          <div class="card span-8">
+            <div class="section-head">
+              <h3>今日總覽</h3>
+              <span class="small muted" id="todayDate"></span>
+            </div>
+            <div class="stats">
+              <div class="stat"><strong id="taskCount">0</strong><span>待辦事項</span></div>
+              <div class="stat"><strong id="classCount">0</strong><span>今日課程</span></div>
+              <div class="stat"><strong id="eventCount">0</strong><span>今日行程</span></div>
+            </div>
+          </div>
+
+          <div class="card span-4">
+            <div class="section-head"><h3>快速新增</h3></div>
+            <div class="quick-actions">
+              <button class="quick-btn primary" type="button" onclick="openEditor('task')">
+                <span class="qb-left"><span class="qb-plus">＋</span>新增待辦</span>
+                <span class="qb-arrow">→</span>
+              </button>
+              <button class="quick-btn" type="button" onclick="openEditor('event')">
+                <span class="qb-left"><span class="qb-plus">＋</span>新增行程</span>
+                <span class="qb-arrow">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card span-6">
+            <div class="section-head">
+              <h3>我的待辦</h3>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('tasks')">查看全部</button>
+            </div>
+            <div id="homeTasks"></div>
+          </div>
+
+          <div class="card span-6">
+            <div class="section-head">
+              <h3>近期行程</h3>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('events')">查看行程</button>
+            </div>
+            <div id="homeEvents"></div>
+          </div>
+
+          <div class="card span-12">
+            <div class="section-head">
+              <h3>月曆</h3>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('calendar')">完整月曆</button>
+            </div>
+            <div id="homeCalendar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 待辦事項 -->
+      <section class="page" id="page-tasks">
+        <div class="section-head">
+          <h2>待辦事項</h2>
+          <button class="btn" type="button" onclick="openEditor('task')">＋ 新增待辦</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" type="button" data-taskfilter="all">全部</button>
+          <button class="tab" type="button" data-taskfilter="open">未完成</button>
+          <button class="tab" type="button" data-taskfilter="done">已完成</button>
+        </div>
+        <div class="card"><div id="taskList"></div></div>
+      </section>
+
+      <!-- 3. 課程表 -->
+      <section class="page" id="page-timetable">
+        <div class="section-head">
+          <h2>課程表</h2>
+          <button class="btn" type="button" onclick="openEditor('class')">＋ 新增課程</button>
+        </div>
+        <div class="tabs" id="weekdayTabs"></div>
+        <div class="card"><div id="classList"></div></div>
+      </section>
+
+      <!-- 4. 約會與行程 -->
+      <section class="page" id="page-events">
+        <div class="section-head">
+          <h2>約會與行程</h2>
+          <button class="btn" type="button" onclick="openEditor('event')">＋ 新增行程</button>
+        </div>
+        <div class="card"><div id="eventList"></div></div>
+      </section>
+
+      <!-- 5. 月曆 -->
+      <section class="page" id="page-calendar">
+        <div class="section-head">
+          <h2>月曆</h2>
+          <button class="btn secondary" type="button" onclick="jumpToday()">回到今天</button>
+        </div>
+        <div class="card">
+          <div id="fullCalendar"></div>
+          <div id="selectedDayEvents" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)"></div>
+        </div>
+      </section>
+
+      <!-- 6. 外觀與設定 -->
+      <section class="page" id="page-settings">
+        <div class="section-head"><h2>外觀與設定</h2></div>
+        <div class="grid">
+          <div class="card span-6">
+            <h3>主題色彩</h3>
+            <div class="choice-grid" id="themeChoices"></div>
+            <div class="setting-block">
+              <h3>自訂微調</h3>
+              <div class="color-grid">
+                <div class="color-item"><label for="customBg">背景顏色</label><input type="color" id="customBg"></div>
+                <div class="color-item"><label for="customSurface">卡片顏色</label><input type="color" id="customSurface"></div>
+                <div class="color-item"><label for="customText">文字顏色</label><input type="color" id="customText"></div>
+                <div class="color-item"><label for="customAccent">重點顏色</label><input type="color" id="customAccent"></div>
+              </div>
+              <button class="btn ghost smallbtn" type="button" id="resetColors">重設為所選主題</button>
+            </div>
+          </div>
+
+          <div class="card span-6">
+            <h3>排版樣式</h3>
+            <div class="layout-grid" id="layoutChoices"></div>
+
+            <div class="setting-block">
+              <h3>導覽方式</h3>
+              <div class="small muted">固定底部圖標導覽，單手即可快速切換六個頁面。</div>
+            </div>
+
+            <div class="setting-block">
+              <h3>動畫效果</h3>
+              <label for="motionSelect">轉場與淡入速度</label>
+              <select id="motionSelect">
+                <option value="180">快速</option>
+                <option value="260">柔和（推薦）</option>
+                <option value="420">緩慢</option>
+                <option value="0">關閉動畫</option>
+              </select>
+            </div>
+            <p class="small muted" style="margin:14px 0 0">所有外觀設定會自動同步至目前登入的帳號。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav-bottom" aria-label="主導覽"><div class="nav-inner" id="bottomNav"></div></nav>
+</div>
+
+<!-- 編輯 / 新增視窗 -->
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="editorTitle">新增</h3>
+      <button class="icon-btn" type="button" onclick="closeModal('editorModal')" aria-label="關閉">✕</button>
+    </div>
+    <form id="editorForm">
+      <div id="editorFields"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn danger" id="deleteItemBtn" style="display:none">刪除</button>
+        <div class="row" style="margin-left:auto">
+          <button type="button" class="btn secondary" onclick="closeModal('editorModal')">取消</button>
+          <button class="btn" type="submit">儲存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 個人帳號視窗 -->
+<div class="modal-backdrop" id="accountModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>個人帳號</h3>
+      <button class="icon-btn" type="button" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="field"><label>暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
+    <div class="field"><label>頭像圖片</label><input id="avatarFile" type="file" accept="image/*"></div>
+    <div class="small muted" id="accountEmail" style="margin-bottom:4px"></div>
+    <div class="modal-actions">
+      <button class="btn danger" type="button" id="logoutBtn">登出</button>
+      <button class="btn" type="button" id="saveAccount">儲存資料</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
+  authDomain:"sylvia-1123.firebaseapp.com",
+  databaseURL:"https://sylvia-1123-default-rtdb.firebaseio.com",
+  projectId:"sylvia-1123",
+  storageBucket:"sylvia-1123.firebasestorage.app",
+  messagingSenderId:"866122912888",
+  appId:"1:866122912888:web:f9ee6d4cf21b061c7a098d"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+
+const themes={
+  cream:{name:"奶油米白",bg:"#f3efe9",surface:"#fffdf9",surface2:"#ebe4da",text:"#514a43",muted:"#91877c",accent:"#9b8874",accentText:"#fff",line:"#e8e0d6"},
+  blue:{name:"霧感藍灰",bg:"#edf1f2",surface:"#fbfdfd",surface2:"#dfe8eb",text:"#46545b",muted:"#829198",accent:"#718d9b",accentText:"#fff",line:"#dce5e8"},
+  pink:{name:"灰粉奶茶",bg:"#f3eded",surface:"#fffafa",surface2:"#eadcdd",text:"#594c50",muted:"#9a858b",accent:"#aa858e",accentText:"#fff",line:"#eadfe1"},
+  dark:{name:"午夜深色",bg:"#242630",surface:"#30333f",surface2:"#3b3f4d",text:"#eceaf0",muted:"#a6a4b1",accent:"#a89bbd",accentText:"#242630",line:"#454957"}
+};
+
+const layoutDefs=[
+  ["minimal","簡約卡片式","整齊的卡片網格、充裕留白與柔和立體陰影"],
+  ["editorial","手帳編輯式","雜誌分欄、細線分隔與襯線編輯文字層次"],
+  ["glass","輕玻璃質感","半透明毛玻璃卡片、模糊背景與柔和光影"]
+];
+
+const defaultData={
+  tasks:[],classes:[],events:[],
+  profile:{nickname:""},
+  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null}
+};
+
+let data=structuredClone(defaultData),
+    currentUser=null,
+    unsubscribe=null,
+    saveTimer=null,
+    activePage="home",
+    taskFilter="all",
+    selectedWeekday=(new Date().getDay()+6)%7,
+    calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),
+    selectedDate=today(),
+    editing=null,
+    localVersion=0,
+    remoteVersion=0,
+    deleteConfirmTimer=null;
+
+const iconSvg={
+  home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 12 2.2 2.2L16 8.5M8 7h2"/></svg>',
+  timetable:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h3M8 16.5h3M15 13h2"/></svg>',
+  events:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"/></svg>'
+};
+const navItems=[["home","首頁"],["tasks","待辦"],["timetable","課表"],["events","行程"],["calendar","月曆"],["settings","設定"]];
+const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+
+function toast(s){
+  const el=$("toast");
+  el.textContent=s;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2300);
+}
+function esc(s=""){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function dateText(d){
+  if(!d)return "";
+  return new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
+}
+function today(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+/* 更新右上角日期：精簡為 月/日，例如 12/8 */
+function updateHeaderDate(){
+  const el=$("headerTodayDate");
+  if(!el)return;
+  const now=new Date();
+  el.textContent=`${now.getMonth()+1}/${now.getDate()}`;
+}
+
+function applySettings(){
+  const s=data.settings||defaultData.settings;
+  const base=themes[s.theme]||themes.cream;
+  const c=s.custom||{};
+  const root=document.documentElement;
+  const map={bg:"--bg",surface:"--surface",surface2:"--surface2",text:"--text",muted:"--muted",accent:"--accent",accentText:"--accentText",line:"--line"};
+  Object.entries({...base,...c}).forEach(([k,v])=>{if(map[k])root.style.setProperty(map[k],v)});
+  root.style.setProperty("--motion",(s.motion??260)+"ms");
+  document.body.classList.remove("layout-minimal","layout-editorial","layout-glass");
+  document.body.classList.add("layout-"+(s.layout||"minimal"));
+  renderNav();
+  renderSettings();
+}
+
+function renderNav(){
+  const host=$("bottomNav");
+  if(!host)return;
+  host.innerHTML="";
+  navItems.forEach(([id,label])=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="nav-link"+(activePage===id?" active":"");
+    btn.innerHTML=iconSvg[id]||"";
+    btn.setAttribute("aria-label",label);
+    btn.setAttribute("title",label);
+    btn.onclick=()=>showPage(id);
+    host.appendChild(btn);
+  });
+}
+
+function showPage(id){
+  activePage=id;
+  $("mainApp").classList.toggle("home-active",id==="home");
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
+  renderNav();
+  if(id==="settings")renderSettings();
+  if(id==="calendar")renderCalendar("fullCalendar",true);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderHome(){
+  updateHeaderDate();
+  const t=today();
+  const tasks=data.tasks||[];
+  const classes=(data.classes||[]).filter(c=>Number(c.day)===((new Date().getDay()+6)%7));
+  const events=(data.events||[]).filter(e=>e.date===t);
+
+  $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  $("todayDate").textContent=dateText(t);
+  $("taskCount").textContent=tasks.filter(x=>!x.done).length;
+  $("classCount").textContent=classes.length;
+  $("eventCount").textContent=events.length;
+
+  $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
+  $("homeEvents").innerHTML=(data.events||[]).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(e=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('event','${e.id}')">
+        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-meta">${dateText(e.date)} ${esc(e.time||"")}</div>
+      </div>
+      <button class="icon-btn" type="button" onclick="editItem('event','${e.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
+  renderCalendar("homeCalendar",false);
+}
+
+function taskRow(t){
+  return `<div class="item ${t.done?"done":""}">
+    <input class="check" type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
+    <div class="item-main" onclick="editItem('task','${t.id}')">
+      <div class="item-title">${esc(t.title)}</div>
+      <div class="item-meta">${dateText(t.date)} ${esc(t.category||"")}</div>
+    </div>
+    <button class="icon-btn" type="button" onclick="editItem('task','${t.id}')" aria-label="編輯">···</button>
+  </div>`;
+}
+
+function renderTasks(){
+  const a=(data.tasks||[])
+    .filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done))
+    .sort((x,y)=>(x.date||"").localeCompare(y.date||""));
+  $("taskList").innerHTML=a.map(taskRow).join("")||'<div class="empty">這裡還沒有事項。</div>';
+}
+
+function toggleTask(id,v){
+  const x=data.tasks.find(t=>t.id===id);
+  if(x){x.done=v;saveData();renderAll();}
+}
+
+function renderClasses(){
+  $("weekdayTabs").innerHTML=days.map((d,i)=>`<button class="tab ${i===selectedWeekday?"active":""}" type="button" onclick="selectedWeekday=${i};renderClasses()">${d}</button>`).join("");
+  const a=(data.classes||[]).filter(c=>Number(c.day)===selectedWeekday).sort((x,y)=>(x.start||"").localeCompare(y.start||""));
+  $("classList").innerHTML=a.map(c=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('class','${c.id}')">
+        <div class="item-title">${esc(c.title)}</div>
+        <div class="item-meta">${esc(c.start||"")} – ${esc(c.end||"")}　${esc(c.place||"")}</div>
+        ${c.note?`<div class="item-meta">${esc(c.note)}</div>`:""}
+      </div>
+      <button class="icon-btn" type="button" onclick="editItem('class','${c.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">這一天還沒有課程，按右上角新增。</div>';
+}
+
+function renderEvents(){
+  const a=[...(data.events||[])].sort((x,y)=>x.date.localeCompare(y.date));
+  $("eventList").innerHTML=a.map(e=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('event','${e.id}')">
+        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-meta">${dateText(e.date)} ${esc(e.time||"")} ${esc(e.place||"")}</div>
+        ${e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
+      </div>
+      <button class="icon-btn" type="button" onclick="editItem('event','${e.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">還沒有安排任何行程。</div>';
+}
+
+function renderCalendar(target,full){
+  const host=$(target),
+        y=calendarMonth.getFullYear(),
+        m=calendarMonth.getMonth(),
+        first=(new Date(y,m,1).getDay()+6)%7,
+        count=new Date(y,m+1,0).getDate(),
+        evdays=new Set([...(data.events||[]).map(e=>e.date),...(data.tasks||[]).map(t=>t.date)]);
+  let html=`<div class="calendar-head">
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(-1,'${target}',${full})" aria-label="上個月">‹</button>
+    <strong>${y} 年 ${m+1} 月</strong>
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(1,'${target}',${full})" aria-label="下個月">›</button>
+  </div>
+  <div class="calendar-grid">${["一","二","三","四","五","六","日"].map(x=>`<div class="weekday">${x}</div>`).join("")}`;
+  for(let i=0;i<first;i++)html+='<div class="day muted-day"></div>';
+  for(let d=1;d<=count;d++){
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    html+=`<button class="day ${ds===today()?"today":""} ${ds===selectedDate?"selected":""} ${evdays.has(ds)?"has-event":""}" type="button" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
+  }
+  html+='</div>';
+  host.innerHTML=html;
+  if(full)renderSelectedDay();
+}
+
+function changeMonth(n,target,full){
+  calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+n,1);
+  selectedDate=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,"0")}-01`;
+  renderCalendar(target,full);
+}
+function selectDate(ds,target,full){selectedDate=ds;renderCalendar(target,full)}
+
+function renderSelectedDay(){
+  const tasks=(data.tasks||[]).filter(t=>t.date===selectedDate);
+  const events=(data.events||[]).filter(e=>e.date===selectedDate);
+  const row=(type,item,meta)=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('${type}','${item.id}')">
+        <div class="item-title">${esc(item.title)}</div>
+        <div class="item-meta">${esc(meta||"")}</div>
+      </div>
+      <button class="icon-btn" type="button" title="編輯" onclick="editItem('${type}','${item.id}')">···</button>
+    </div>`;
+  let html=`<div class="section-head" style="margin-bottom:12px">
+    <h3>${dateText(selectedDate)} · 當日安排</h3>
+    <div class="row">
+      <button class="btn secondary smallbtn" type="button" onclick="openEditor('task','${selectedDate}')">＋ 待辦</button>
+      <button class="btn secondary smallbtn" type="button" onclick="openEditor('event','${selectedDate}')">＋ 行程</button>
+    </div>
+  </div>`;
+  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${t.done?"已完成":"未完成"} ${t.category||""}`)).join("")||'<div class="empty">沒有待辦事項</div>');
+  html+=`<div class="small muted" style="margin:14px 0 4px">行程</div>`+(events.map(e=>row("event",e,`${e.time||""} ${e.place||""} ${e.note||""}`)).join("")||'<div class="empty">沒有行程</div>');
+  $("selectedDayEvents").innerHTML=html;
+}
+
+function jumpToday(){
+  calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  selectedDate=today();
+  renderCalendar("fullCalendar",true);
+}
+function renderAll(){
+  renderHome();renderTasks();renderClasses();renderEvents();
+  if(activePage==="calendar")renderCalendar("fullCalendar",true);
+}
+
+function resetDeleteBtn(){
+  const btn=$("deleteItemBtn");
+  btn.textContent="刪除";
+  btn.classList.remove("confirming");
+  delete btn.dataset.confirm;
+  clearTimeout(deleteConfirmTimer);
+}
+
+function openEditor(type,date){
+  editing={type,id:null};
+  $("editorTitle").textContent=({task:"新增待辦",event:"新增行程",class:"新增課程"})[type];
+  resetDeleteBtn();
+  $("deleteItemBtn").style.display="none";
+  let fields="";
+  if(type==="task"){
+    fields=`<div class="field"><label>事項名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
+        <div class="field"><label>分類</label><input name="category" placeholder="例如：學校、生活"></div>
+      </div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="event"){
+    fields=`<div class="field"><label>行程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}" required></div>
+        <div class="field"><label>時間</label><input name="time" type="time"></div>
+      </div>
+      <div class="field"><label>地點</label><input name="place"></div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="class"){
+    fields=`<div class="field"><label>課程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>星期</label><select name="day">${days.map((d,i)=>`<option value="${i}" ${i===selectedWeekday?"selected":""}>${d}</option>`).join("")}</select></div>
+        <div class="field"><label>教室／地點</label><input name="place"></div>
+        <div class="field"><label>開始時間</label><input name="start" type="time"></div>
+        <div class="field"><label>結束時間</label><input name="end" type="time"></div>
+      </div>
+      <div class="field"><label>課程內容／進度</label><textarea name="note"></textarea></div>`;
+  }
+  $("editorFields").innerHTML=fields;
+  $("editorModal").classList.add("open");
+}
+
+function editItem(type,id){
+  const arr=type==="task"?data.tasks:type==="class"?data.classes:data.events;
+  const item=arr.find(x=>x.id===id);
+  if(!item)return;
+  editing={type,id};
+  openEditor(type);
+  $("editorTitle").textContent="編輯"+({task:"待辦",event:"行程",class:"課程"})[type];
+  const form=$("editorForm");
+  Object.entries(item).forEach(([k,v])=>{const el=form.elements[k];if(el)el.value=v});
+  const delBtn=$("deleteItemBtn");
+  delBtn.style.display="inline-flex";
+  /* 兩段式安全刪除（不使用 confirm 彈窗） */
+  delBtn.onclick=()=>{
+    if(!delBtn.dataset.confirm){
+      delBtn.dataset.confirm="1";
+      delBtn.textContent="確定刪除？";
+      delBtn.classList.add("confirming");
+      clearTimeout(deleteConfirmTimer);
+      deleteConfirmTimer=setTimeout(resetDeleteBtn,3200);
+      return;
+    }
+    arr.splice(arr.findIndex(x=>x.id===id),1);
+    resetDeleteBtn();
+    closeModal("editorModal");
+    saveData();
+    renderAll();
+    toast("已刪除");
+  };
+}
+
+$("editorForm").onsubmit=e=>{
+  e.preventDefault();
+  const obj=Object.fromEntries(new FormData(e.target).entries());
+  obj.id=editing.id||crypto.randomUUID();
+  if(editing.type==="task"){
+    obj.done=editing.id?(data.tasks.find(x=>x.id===editing.id)?.done||false):false;
+  }
+  const arr=editing.type==="task"?data.tasks:editing.type==="class"?data.classes:data.events;
+  const i=arr.findIndex(x=>x.id===obj.id);
+  if(i>=0)arr[i]=obj; else arr.push(obj);
+  closeModal("editorModal");
+  saveData();
+  renderAll();
+  toast("已儲存");
+};
+
+function closeModal(id){
+  $(id).classList.remove("open");
+  if(id==="editorModal")resetDeleteBtn();
+}
+
+function renderSettings(){
+  const s=data.settings||defaultData.settings;
+  $("themeChoices").innerHTML=Object.entries(themes).map(([id,t])=>`
+    <button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
+      <span class="theme-dot" style="background:${t.bg};box-shadow:inset -5px 0 0 ${t.accent}"></span>
+      <span>${t.name}</span>
+    </button>`).join("");
+
+  $("layoutChoices").innerHTML=layoutDefs.map(([id,title,desc])=>`
+    <button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
+      <strong>${title}</strong>
+      <span>${desc}</span>
+    </button>`).join("");
+
+  $("motionSelect").value=String(s.motion??260);
+  const base=themes[s.theme]||themes.cream, c=s.custom||{};
+  $("customBg").value=c.bg||base.bg;
+  $("customSurface").value=c.surface||base.surface;
+  $("customText").value=c.text||base.text;
+  $("customAccent").value=c.accent||base.accent;
+}
+
+function setSetting(k,v){
+  data.settings[k]=v;
+  if(k==="theme")data.settings.custom=null;
+  applySettings();
+  saveData();
+}
+
+["customBg","customSurface","customText","customAccent"].forEach(id=>{
+  $(id).addEventListener("input",()=>{
+    const c=data.settings.custom||(data.settings.custom={});
+    c[{customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id]]=$(id).value;
+    applySettings();
+    saveData();
+  });
+});
+
+$("motionSelect").onchange=e=>{data.settings.motion=e.target.value;applySettings();saveData()};
+$("resetColors").onclick=()=>{data.settings.custom=null;applySettings();saveData();toast("已重設為預設主題色")};
+
+$("accountBtn").onclick=()=>{
+  $("nickname").value=data.profile.nickname||"";
+  $("accountEmail").textContent=currentUser?.email||"";
+  if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+  $("accountModal").classList.add("open");
+};
+$("saveAccount").onclick=()=>{
+  data.profile.nickname=$("nickname").value.trim();
+  saveData();
+  closeModal("accountModal");
+  toast("個人資料已儲存");
+};
+$("avatarFile").onchange=e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  if(f.size>3*1024*1024){toast("圖片請小於 3 MB");return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas"),scale=Math.min(1,256/Math.max(img.width,img.height));
+      c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      data.profile.avatar=c.toDataURL("image/jpeg",.75);
+      $("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+      saveData();
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(f);
+};
+$("logoutBtn").onclick=()=>auth.signOut();
+
+document.querySelectorAll("[data-taskfilter]").forEach(b=>{
+  b.onclick=()=>{
+    taskFilter=b.dataset.taskfilter;
+    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===b));
+    renderTasks();
+  };
+});
+
+function saveData(){
+  if(!currentUser)return;
+  localVersion++;
+  const snapshot=JSON.parse(JSON.stringify(data)), uid=currentUser.uid;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    try{
+      await db.collection("users").doc(uid).collection("planner").doc("main").set({
+        ...snapshot,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      remoteVersion=localVersion;
+    }catch(e){
+      console.error(e);
+      toast("同步失敗，請檢查網路或 Firestore Rules");
+    }
+  },450);
+}
+
+function startSync(user){
+  if(unsubscribe)unsubscribe();
+  currentUser=user;
+  const uid=user.uid;
+  db.collection("users").doc(uid).collection("planner").doc("main").get().then(async snap=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    if(snap.exists){
+      const remote=snap.data();
+      data={
+        ...structuredClone(defaultData),...remote,
+        profile:{...defaultData.profile,...(remote.profile||{})},
+        settings:{...defaultData.settings,...(remote.settings||{})}
+      };
+    }else{
+      data=structuredClone(defaultData);
+      await db.collection("users").doc(uid).collection("planner").doc("main").set(data);
+    }
+    applySettings();
+    renderAll();
+    if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+    unsubscribe=db.collection("users").doc(uid).collection("planner").doc("main").onSnapshot(s=>{
+      if(!currentUser||currentUser.uid!==uid||!s.exists)return;
+      const remote=s.data();
+      if(remote.updatedAt&&remoteVersion>=localVersion)return;
+      data={
+        ...structuredClone(defaultData),...remote,
+        profile:{...defaultData.profile,...(remote.profile||{})},
+        settings:{...defaultData.settings,...(remote.settings||{})}
+      };
+      applySettings();
+      renderAll();
+      if(data.profile.avatar)$("accountBtn").innerHTML=`<img src="${data.profile.avatar}">`;
+    });
+  }).catch(e=>{
+    console.error(e);
+    toast("讀取資料失敗，請檢查 Firestore Rules");
+  });
+}
+
+$("loginBtn").onclick=()=>auth.signInWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+$("registerBtn").onclick=()=>auth.createUserWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+function authError(e){
+  return ({
+    "auth/invalid-email":"電子郵件格式不正確。",
+    "auth/user-not-found":"找不到此帳號。",
+    "auth/wrong-password":"密碼不正確。",
+    "auth/email-already-in-use":"這個電子郵件已註冊。",
+    "auth/weak-password":"密碼至少需要 6 個字元。",
+    "auth/invalid-credential":"帳號或密碼不正確。"
+  }[e.code]||e.message);
+}
+
+updateHeaderDate();
+window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav()});
+auth.onAuthStateChanged(user=>{
+  if(user){
+    $("authScreen").style.display="none";
+    $("mainApp").style.display="block";
+    renderNav();
+    updateHeaderDate();
+    startSync(user);
+  }else{
+    if(unsubscribe)unsubscribe();
+    unsubscribe=null;currentUser=null;
+    $("mainApp").style.display="none";
+    $("authScreen").style.display="block";
+  }
+});
+window.addEventListener("online",()=>toast("網路已連線"));
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(console.warn));
+</script>
+</body>
+</html>
