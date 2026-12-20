@@ -1,5 +1,5 @@
 // 更新快取版本號，確保瀏覽器會自動切換至最新版檔案
-const CACHE = "moonlight-v2.1.3-fast-cloud";
+const CACHE = "moonlight-v2.1.4";
 // 獨立快取固定版本的 Firebase SDK 檔案，大幅縮短每次開啟時的雲端初始化時間
 const SDK_CACHE = "moonlight-sdk-v10.14.1";
 
@@ -8,7 +8,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./IMG_9851.jpeg"
+  "./IMG_9402.jpeg"
 ];
 
 // 安裝階段：逐一嘗試快取核心檔案並立即接管
