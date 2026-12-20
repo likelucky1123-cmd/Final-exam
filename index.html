@@ -5,30 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eee8df">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Moonlight">
 <title>Moonlight 2.0</title>
-<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/jpeg" href="./IMG_9402.jpeg">
 <link rel="apple-touch-icon" href="./IMG_9402.jpeg">
-
-<!-- 提早建立字體與 Firebase 預連線，加速啟動與雲端同步 -->
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://sylvia-1123-default-rtdb.firebaseio.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
-<link rel="dns-prefetch" href="https://sylvia-1123-default-rtdb.firebaseio.com">
-<link rel="dns-prefetch" href="https://firestore.googleapis.com">
-<link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* =========================================
-   1. Design Tokens & Base Styles
+   1. Design Tokens & Base Reset
    ========================================= */
 :root{
   --bg:#f3efe9;
@@ -39,369 +27,470 @@
   --accent:#9b8874;
   --accentText:#fff;
   --line:#e8e0d6;
-  --danger:#b25852;
-  --warn:#a96c2c;
-  --ok:#4d7a5b;
-  --shadow:0 12px 34px rgba(80,65,48,.07);
+  --shadow:0 10px 30px rgba(80,65,48,.065);
+  --shadow-sm:0 2px 8px rgba(80,65,48,.05);
   --radius:22px;
   --motion:260ms;
-  --tab-active-bg:color-mix(in srgb,var(--accent) 22%,var(--surface));
-  --tab-active-border:color-mix(in srgb,var(--accent) 62%,var(--line));
+  --font-sans:"DM Sans","Noto Sans TC",sans-serif;
+  --font-serif:"Noto Serif TC",Georgia,serif;
 }
+
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:"DM Sans","Noto Sans TC",sans-serif;
+  font-family:var(--font-sans);
   transition:background var(--motion),color var(--motion);
   min-height:100vh;
-  position:relative;
-  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
   outline:2px solid var(--accent);
   outline-offset:2px;
 }
 
-/* 輕玻璃質感專用背景光暈 */
-.glass-bg-orb{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:
-    radial-gradient(ellipse 68% 48% at 10% 6%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),
-    radial-gradient(ellipse 58% 45% at 92% 28%,color-mix(in srgb,var(--surface2) 85%,transparent),transparent 68%),
-    radial-gradient(ellipse 64% 46% at 50% 96%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 72%);
-}
-body.layout-glass .glass-bg-orb{display:block}
-
-.app{
-  max-width:1180px;
-  margin:0 auto;
-  padding:22px 24px calc(110px + env(safe-area-inset-bottom));
-  transition:all var(--motion);
-}
-
 /* =========================================
-   2. Topbar, Compact Date & User Profile
+   2. App Container & Topbar
    ========================================= */
+.app{
+  position:relative;
+  max-width:1160px;
+  margin:auto;
+  padding:20px 24px 112px;
+  transition:all var(--motion);
+  z-index:1;
+}
 .topbar{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:14px;
-  margin-bottom:26px;
+  margin-bottom:24px;
 }
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px}
 .moonmark{
-  width:42px;height:42px;
-  border-radius:15px;
+  width:40px;height:40px;border-radius:14px;
   background:var(--surface2);
   display:grid;place-items:center;
-  font-size:21px;
-  flex-shrink:0;
+  font-size:19px;flex-shrink:0;
 }
-.brand h1{font-size:20px;letter-spacing:.04em;margin:0;font-weight:600;line-height:1.15}
-.brand small{
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:.14em;
-  margin-top:2px;
-  white-space:nowrap;
-}
+.brand h1{font-size:19px;letter-spacing:.04em;margin:0;font-weight:600}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:2px}
 #mainApp:not(.home-active) .brand small{display:none}
 
-.top-actions{display:flex;gap:9px;align-items:center;flex-shrink:0}
+.top-actions{display:flex;gap:8px;align-items:center}
+
+/* 右上角精巧日期膠囊（僅顯示月/日，如 12/8） */
 .header-date{
   display:inline-flex;
   align-items:center;
   justify-content:center;
   height:24px;
-  padding:0 9px;
+  padding:0 8px;
+  border-radius:999px;
   border:1px solid var(--line);
   background:var(--surface);
   color:var(--muted);
-  border-radius:999px;
   font-size:11px;
   font-weight:500;
   line-height:1;
   white-space:nowrap;
-  letter-spacing:.02em;
+  letter-spacing:.03em;
   font-variant-numeric:tabular-nums;
 }
 
-/* 右上角用戶名＋頭像按鈕 */
-.account-trigger{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  height:40px;
-  padding:3px 3px 3px 13px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:var(--surface);
-  color:var(--text);
-  max-width:196px;
-  flex:0 0 auto;
-  transition:border-color .16s ease,background .16s ease,transform .14s ease;
-}
-.account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
-.account-trigger:active{transform:scale(.97)}
-.account-name{
-  font-size:12.5px;
-  font-weight:500;
-  color:var(--text);
-  max-width:124px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  line-height:1.15;
-}
-.account-name:empty{display:none}
-.account-avatar{
-  width:32px;height:32px;
-  min-width:32px;
-  flex:0 0 32px;
+.avatar{
+  appearance:none;-webkit-appearance:none;
+  padding:0;margin:0;
+  width:38px;height:38px;min-width:38px;flex:0 0 38px;
   border-radius:50%;
   background:var(--surface2);
+  color:var(--text);
   display:grid;place-items:center;
   overflow:hidden;
-  font-size:13px;
-  font-weight:600;
-  color:var(--text);
+  border:1px solid var(--line);
+  isolation:isolate;
+  transition:transform .18s ease,border-color .18s ease;
 }
-.account-avatar img{
-  display:block;
-  width:100%;height:100%;
-  object-fit:cover;
-  object-position:center;
-  border-radius:50%;
+.avatar:hover{transform:scale(1.04);border-color:var(--accent)}
+.avatar img{
+  display:block;width:100%;height:100%;
+  aspect-ratio:1/1;object-fit:cover;object-position:center;
+  border-radius:50%;clip-path:circle(50%);
 }
-.account-trigger.no-name{padding:0;width:40px;justify-content:center}
-.account-trigger.no-name .account-avatar{width:38px;height:38px;min-width:38px;flex:0 0 38px}
 
-/* 同步診斷提示列（僅在連線異常時顯示） */
-.sync-banner{
+/* 同步異常診斷提示條 */
+.sync-alert{
   display:none;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-  margin-bottom:16px;
-  padding:11px 14px;
-  border-radius:14px;
-  border:1px solid color-mix(in srgb,var(--danger) 42%,var(--line));
-  background:color-mix(in srgb,var(--danger) 10%,var(--surface));
+  gap:12px;
+  padding:12px 16px;
+  margin-bottom:20px;
+  border-radius:16px;
+  border:1px solid rgba(184,93,88,.35);
+  background:color-mix(in srgb,#b85d58 10%,var(--surface));
   color:var(--text);
   font-size:12.5px;
-  line-height:1.45;
-  flex-wrap:wrap;
+  line-height:1.5;
 }
-.sync-banner.show{display:flex}
-.sync-banner-msg{flex:1 1 220px;min-width:0}
-.sync-banner-msg strong{display:block;font-size:12.5px;margin-bottom:2px;color:var(--danger)}
-.sync-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sync-alert.show{display:flex}
+.sync-alert strong{display:block;color:#9e423d;font-size:13px;margin-bottom:2px}
 
 /* =========================================
-   3. Greeting, Pages, Grid & Stats (Original Home Look)
+   3. Greeting (Home Page Only) & Pages
    ========================================= */
-.greeting{margin:0 0 20px}
+.greeting{margin:0 0 24px}
 .eyebrow{
   font-size:11px;
-  letter-spacing:.16em;
+  letter-spacing:.14em;
   color:var(--muted);
   text-transform:uppercase;
 }
 .greeting h2{
-  font-size:clamp(26px,4vw,36px);
-  margin:6px 0;
+  font-size:clamp(26px,3.8vw,36px);
+  margin:6px 0 8px;
   font-weight:600;
-  letter-spacing:-.04em;
+  letter-spacing:-.03em;
   line-height:1.2;
 }
 .greeting p{margin:0;color:var(--muted);font-size:14px}
 
 .page{display:none;animation:fade var(--motion) ease both}
 .page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.span-8{grid-column:span 8}
-.span-6{grid-column:span 6}
-.span-4{grid-column:span 4}
-.span-12{grid-column:span 12}
+/* =========================================
+   4. Grid, Cards & Sections (Base)
+   ========================================= */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}
+.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-12{grid-column:span 12}
 
 .card{
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:20px;
+  padding:22px;
   box-shadow:var(--shadow);
-  transition:background var(--motion),border-color var(--motion),box-shadow var(--motion);
+  transition:background var(--motion),border-color var(--motion),box-shadow var(--motion),transform var(--motion);
 }
-.card h3{margin:0 0 14px;font-size:15px;font-weight:600}
-.card .section-head{margin:0 0 14px}
-.card .section-head h3{margin:0;font-size:15px;font-weight:600}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:600;letter-spacing:.01em}
 
 .section-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  margin:4px 0 17px;
+  margin:0 0 18px;
 }
-.section-head h2{margin:0;font-size:25px;font-weight:600;letter-spacing:-.02em}
+.card .section-head{margin:0 0 16px}
+.section-head h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.section-head h3{margin:0;font-size:15px;font-weight:600}
 
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .stat{
   background:var(--surface2);
-  border-radius:17px;
-  padding:15px;
+  border-radius:16px;
+  padding:16px;
   transition:background var(--motion),border-color var(--motion);
 }
-.stat strong{
-  font-size:27px;
-  display:block;
-  font-weight:600;
-  line-height:1.2;
-  font-variant-numeric:tabular-nums;
-}
+.stat strong{font-size:28px;display:block;font-weight:600;line-height:1.15;margin-bottom:4px;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted)}
 
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+
 /* =========================================
-   4. Unified Buttons, Tabs & Controls
+   5. Refined Button & Control System
    ========================================= */
 .btn{
   display:inline-flex;
   align-items:center;
   justify-content:center;
   gap:6px;
-  min-height:38px;
-  padding:9px 15px;
+  height:38px;
+  padding:0 16px;
   border:1px solid transparent;
-  border-radius:13px;
+  border-radius:12px;
   background:var(--accent);
   color:var(--accentText);
-  font-size:14px;
-  font-weight:600;
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:.01em;
+  line-height:1;
   white-space:nowrap;
-  transition:filter .15s ease,background .16s ease,border-color .16s ease,transform .12s ease;
+  flex-shrink:0;
+  box-shadow:var(--shadow-sm);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .15s ease,box-shadow .18s ease,opacity .18s ease;
 }
-.btn:hover{filter:brightness(1.04)}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;pointer-events:none}
+
 .btn.secondary{
   background:var(--surface2);
   color:var(--text);
-  border:1px solid var(--line);
+  border-color:color-mix(in srgb,var(--line) 85%,transparent);
+  box-shadow:none;
 }
 .btn.secondary:hover{
-  filter:brightness(.97);
-  border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  background:color-mix(in srgb,var(--surface2) 72%,var(--accent) 12%);
+  border-color:color-mix(in srgb,var(--accent) 35%,var(--line));
 }
-.btn.danger{
-  background:var(--danger);
-  border-color:var(--danger);
-  color:#fff;
-}
-.btn.danger.confirming{
-  background:#8f322c;
-  border-color:#8f322c;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 24%,transparent);
-}
-.btn.smallbtn{
-  min-height:32px;
-  padding:6px 12px;
-  border-radius:11px;
-  font-size:12px;
-  font-weight:500;
-}
-.icon-btn{
-  display:inline-grid;
-  place-items:center;
-  width:32px;height:32px;
-  min-width:32px;
-  padding:0;
-  border:1px solid var(--line);
-  border-radius:10px;
+
+.btn.ghost{
   background:transparent;
   color:var(--muted);
+  border-color:var(--line);
+  box-shadow:none;
+}
+.btn.ghost:hover{
+  color:var(--text);
+  background:var(--surface2);
+}
+
+.btn.danger{
+  background:#b85d58;
+  color:#fff;
+  box-shadow:none;
+}
+.btn.danger:hover{background:#a54f4a}
+.btn.danger.confirming{
+  background:#8f322e;
+  box-shadow:0 0 0 3px rgba(184,93,88,.25);
+}
+
+.btn.smallbtn{
+  height:30px;
+  padding:0 12px;
+  font-size:12px;
+  border-radius:999px;
+}
+
+.quick-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+.quick-btn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  height:46px;
+  padding:0 15px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--surface2);
+  color:var(--text);
+  font-size:13.5px;
+  font-weight:500;
+  transition:all .18s ease;
+}
+.quick-btn.primary{
+  background:var(--accent);
+  color:var(--accentText);
+  border-color:transparent;
+  box-shadow:var(--shadow-sm);
+}
+.quick-btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.quick-btn:active{transform:scale(.98)}
+.quick-btn .qb-left{display:inline-flex;align-items:center;gap:9px}
+.quick-btn .qb-plus{
+  width:22px;height:22px;border-radius:8px;
+  display:inline-grid;place-items:center;
+  font-size:15px;line-height:1;
+  background:color-mix(in srgb,currentColor 14%,transparent);
+}
+.quick-btn .qb-arrow{font-size:14px;opacity:.65}
+
+.icon-btn{
+  width:32px;height:32px;
+  min-width:32px;min-height:32px;
+  padding:0;
+  border-radius:10px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  display:inline-grid;
+  place-items:center;
   font-size:15px;
   line-height:1;
   flex-shrink:0;
-  transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+  transition:background .16s ease,color .16s ease,border-color .16s ease,transform .15s ease;
 }
 .icon-btn:hover{
   background:var(--surface2);
   color:var(--text);
+  border-color:var(--line);
+}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.bordered{
+  background:var(--surface);
+  border-color:var(--line);
+  color:var(--text);
+}
+.icon-btn.bordered:hover{
+  background:var(--surface2);
   border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
 }
-.icon-btn:active{transform:scale(.93)}
 
-/* 頁籤按鈕：高對比深色文字搭配淡色強調底，避免白字吃色 */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
 .tab{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-height:35px;
-  padding:7px 14px;
+  height:32px;
+  padding:0 14px;
   border-radius:999px;
   border:1px solid var(--line);
   background:var(--surface);
   color:var(--muted);
   font-size:12.5px;
   font-weight:500;
+  line-height:1;
   white-space:nowrap;
-  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;
+  transition:all .18s ease;
 }
 .tab:hover{
   color:var(--text);
-  border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
 }
-.tab:active{transform:scale(.97)}
 .tab.active{
-  background:var(--tab-active-bg);
-  border-color:var(--tab-active-border);
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
   color:var(--text);
+  border-color:var(--accent);
   font-weight:600;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);
-}
-.tab-count{
-  margin-left:6px;
-  font-size:11px;
-  font-weight:500;
-  opacity:.72;
-  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
 }
 
-/* 設定頁直排頁籤按鈕 */
-.stack > .tab{width:100%}
-
-/* 待辦頁籤：只保留「作業 / 報告 / 考試」三個整齊按鈕 */
-#page-tasks .tabs{
-  display:inline-flex;
-  align-items:center;
+.choice-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
-  flex-wrap:nowrap;
-  max-width:100%;
 }
-#page-tasks .tabs .tab{min-width:92px;padding:7px 16px}
+.choice-pill{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  height:40px;
+  padding:0 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  font-size:13px;
+  font-weight:500;
+  text-align:left;
+  transition:all .18s ease;
+}
+.choice-pill:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.choice-pill.active{
+  background:var(--surface2);
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.theme-dot{
+  width:16px;height:16px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.14);
+  flex-shrink:0;
+}
+
+.layout-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+}
+.layout-option{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  width:100%;
+  padding:11px 14px;
+  border-radius:13px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  text-align:left;
+  transition:all .18s ease;
+}
+.layout-option strong{font-size:13.5px;font-weight:600}
+.layout-option span{font-size:11.5px;color:var(--muted);line-height:1.4}
+.layout-option:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.layout-option.active{
+  background:var(--surface2);
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+
+.color-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0 16px;
+}
+.color-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--bg);
+}
+.color-item label{margin:0;font-size:12.5px;color:var(--text)}
+.color-item input[type="color"]{
+  width:28px;height:28px;
+  padding:0;border:1px solid var(--line);
+  border-radius:8px;background:transparent;
+  cursor:pointer;overflow:hidden;flex-shrink:0;
+}
+.color-item input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+.color-item input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px}
+
+/* 自訂檔案選擇列（選擇檔案按鈕＋後方顯示檔名） */
+.file-picker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg);
+  transition:border-color .18s ease,background .18s ease;
+}
+.file-name{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.file-name.selected{
+  color:var(--text);
+  font-weight:500;
+}
 
 /* =========================================
-   5. Lists, Task Badges & Countdown
+   6. List Items, Forms & Calendar
    ========================================= */
-.row{display:flex;align-items:center;gap:9px}
-.between{justify-content:space-between}
-.stack{display:flex;flex-direction:column;gap:10px}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-
 .item{
   display:flex;
   align-items:center;
@@ -410,285 +499,12 @@ body.layout-glass .glass-bg-orb{display:block}
   border-bottom:1px solid var(--line);
 }
 .item:last-child{border-bottom:0}
-.item-main{flex:1;min-width:0}
-.item-main[onclick]{cursor:pointer}
-.item-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.item-title{font-size:14px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
-.item-meta{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  font-size:11.5px;
-  color:var(--muted);
-  margin-top:4px;
-  line-height:1.35;
-}
-.item-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
-.check{
-  appearance:auto;
-  accent-color:var(--accent);
-  width:17px;height:17px;
-  cursor:pointer;
-  flex-shrink:0;
-}
-.item.done .item-title{text-decoration:line-through;color:var(--muted)}
-.item.done .item-meta{opacity:.78}
-
-.type-pill{
-  display:inline-flex;
-  align-items:center;
-  padding:2px 7px;
-  border-radius:6px;
-  font-size:10.5px;
-  font-weight:600;
-  letter-spacing:.02em;
-  border:1px solid transparent;
-  line-height:1.3;
-  flex-shrink:0;
-}
-.type-pill.hw{
-  background:color-mix(in srgb,var(--accent) 16%,var(--surface));
-  border-color:color-mix(in srgb,var(--accent) 34%,transparent);
-  color:var(--text);
-}
-.type-pill.rep{
-  background:color-mix(in srgb,var(--ok) 14%,var(--surface));
-  border-color:color-mix(in srgb,var(--ok) 32%,transparent);
-  color:var(--text);
-}
-.type-pill.exam{
-  background:color-mix(in srgb,var(--danger) 14%,var(--surface));
-  border-color:color-mix(in srgb,var(--danger) 32%,transparent);
-  color:var(--text);
-}
-
-.due-chip{
-  display:inline-flex;
-  align-items:center;
-  padding:2px 8px;
-  border-radius:999px;
-  font-size:11px;
-  font-weight:600;
-  font-variant-numeric:tabular-nums;
-  border:1px solid var(--line);
-  background:var(--surface2);
-  color:var(--text);
-  line-height:1.35;
-}
-.due-chip.soon{
-  background:color-mix(in srgb,var(--warn) 16%,var(--surface));
-  border-color:color-mix(in srgb,var(--warn) 40%,transparent);
-  color:var(--warn);
-}
-.due-chip.overdue,.due-chip.today{
-  background:color-mix(in srgb,var(--danger) 15%,var(--surface));
-  border-color:color-mix(in srgb,var(--danger) 40%,transparent);
-  color:var(--danger);
-}
-.due-chip.done-chip{
-  background:color-mix(in srgb,var(--ok) 14%,var(--surface));
-  border-color:color-mix(in srgb,var(--ok) 32%,transparent);
-  color:var(--ok);
-}
-
-.empty{
-  padding:25px 10px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-}
-
-/* =========================================
-   6. Timetable Semester Banner & Week Switcher
-   ========================================= */
-.semester-banner{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  margin-bottom:14px;
-  padding:15px 18px;
-  border-radius:18px;
-  border:1px solid var(--line);
-  background:var(--surface);
-  box-shadow:var(--shadow);
-  flex-wrap:wrap;
-}
-.semester-info{flex:1 1 240px;min-width:0}
-.semester-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.semester-week-pill{
-  display:inline-flex;
-  align-items:center;
-  padding:3px 10px;
-  border-radius:999px;
-  background:var(--tab-active-bg);
-  border:1px solid var(--tab-active-border);
-  color:var(--text);
-  font-size:12px;
-  font-weight:600;
-}
-.semester-week-pill.ended{
-  background:color-mix(in srgb,var(--danger) 12%,var(--surface));
-  border-color:color-mix(in srgb,var(--danger) 35%,transparent);
-  color:var(--danger);
-}
-.semester-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.semester-sub{font-size:12px;color:var(--muted);margin-top:5px}
-.progress-track{
-  width:100%;
-  max-width:340px;
-  height:5px;
-  border-radius:999px;
-  background:var(--surface2);
-  margin-top:9px;
-  overflow:hidden;
-}
-.progress-fill{
-  height:100%;
-  border-radius:999px;
-  background:var(--accent);
-  transition:width .3s ease;
-}
-
-.week-switcher{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:0 0 12px;
-  padding:8px 10px;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:var(--surface);
-  flex-wrap:wrap;
-  transition:background var(--motion),border-color var(--motion);
-}
-.week-switcher-main{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-width:0;
-  flex:1 1 auto;
-}
-.week-nav-btn{
-  display:inline-grid;
-  place-items:center;
-  width:32px;height:32px;
-  min-width:32px;
-  padding:0;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--surface2);
-  color:var(--text);
-  font-size:17px;
-  line-height:1;
-  flex-shrink:0;
-  transition:border-color .15s ease,background .15s ease,transform .12s ease;
-}
-.week-nav-btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
-.week-nav-btn:active:not(:disabled){transform:scale(.94)}
-.week-nav-btn:disabled{opacity:.38;cursor:not-allowed}
-.week-select-wrap{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-width:0;
-  flex:1 1 auto;
-  flex-wrap:wrap;
-}
-.week-select{
-  width:auto;
-  min-width:118px;
-  max-width:100%;
-  height:32px;
-  padding:0 10px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--bg);
-  color:var(--text);
-  font-size:13px;
-  font-weight:600;
-  cursor:pointer;
-}
-.week-meta{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  font-size:11.5px;
-  color:var(--muted);
-  white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-}
-.week-badge{
-  display:inline-flex;
-  align-items:center;
-  padding:2px 8px;
-  border-radius:999px;
-  background:var(--tab-active-bg);
-  border:1px solid var(--tab-active-border);
-  color:var(--text);
-  font-size:10.5px;
-  font-weight:600;
-}
-.week-switcher-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-
-/* 星期列：永遠單排 7 欄，手機顯示 Mon–Sun，平板與電腦顯示 Monday–Sunday */
-#weekdayTabs{
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:6px;
-  flex-wrap:nowrap;
-  width:100%;
-}
-.weekday-tab{
-  width:100%;
-  min-width:0;
-  padding:7px 6px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.weekday-tab .day-short{display:none}
-.weekday-tab .day-full{display:inline}
-
-/* =========================================
-   7. Calendar, Settings & Forms (Restored Original)
-   ========================================= */
-.calendar-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:13px;
-}
-.calendar-head strong{font-size:15px;font-weight:600}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.weekday,.day{font-size:12px;text-align:center;padding:9px 0}
-.weekday{color:var(--muted)}
-.day{
-  border:0;
-  border-radius:12px;
-  background:transparent;
-  color:var(--text);
-  position:relative;
-  min-height:39px;
-  font-variant-numeric:tabular-nums;
-  transition:background .15s ease,color .15s ease;
-}
-.day:hover:not(.muted-day):not(.selected){background:var(--surface2)}
-.day.muted-day{opacity:.35;pointer-events:none}
-.day.today{background:var(--surface2);font-weight:700}
-.day.selected{background:var(--accent);color:var(--accentText)}
-.day.has-event:after{
-  content:"";
-  width:4px;height:4px;
-  border-radius:50%;
-  background:var(--accent);
-  position:absolute;
-  bottom:4px;left:calc(50% - 2px);
-}
-.day.selected.has-event:after{background:var(--accentText)}
+.item-main{flex:1;min-width:0;cursor:pointer}
+.item-title{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.item-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.check{accent-color:var(--accent);width:17px;height:17px;cursor:pointer;flex-shrink:0}
+.done .item-title{text-decoration:line-through;color:var(--muted)}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:13px}
 
 input,textarea,select{
   width:100%;
@@ -696,410 +512,424 @@ input,textarea,select{
   background:var(--bg);
   color:var(--text);
   border-radius:12px;
-  padding:11px 12px;
-  transition:border-color .15s ease,background var(--motion);
-}
-input[type="color"]{
-  height:44px;
-  padding:5px 7px;
-  cursor:pointer;
+  padding:10px 12px;
+  font-size:14px;
+  transition:border-color .18s ease,background .18s ease;
 }
 textarea{min-height:86px;resize:vertical}
 label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
-.field{margin-bottom:13px}
+.field{margin-bottom:14px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-.setting-block{padding:15px 0;border-bottom:1px solid var(--line)}
-.setting-block:last-child{border-bottom:0}
-#resetColors{margin-top:14px}
-
-/* 頭像檔案選擇列 */
-.file-picker-row{
+.calendar-head{
   display:flex;
   align-items:center;
-  gap:10px;
-  min-width:0;
+  justify-content:space-between;
+  margin-bottom:14px;
 }
-.file-input-hidden{
-  position:absolute;
-  width:1px;height:1px;
-  opacity:0;
-  pointer-events:none;
+.calendar-head strong{font-size:15px;font-weight:600;letter-spacing:.02em}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday,.day{font-size:12px;text-align:center;padding:8px 0}
+.weekday{color:var(--muted);font-weight:500}
+.day{
+  border:0;border-radius:12px;
+  background:transparent;color:var(--text);
+  position:relative;min-height:38px;
+  transition:background .15s ease,color .15s ease;
 }
-.file-name-text{
-  flex:1;
-  min-width:0;
-  font-size:12.5px;
-  color:var(--muted);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.day:hover:not(.muted-day):not(.selected){background:var(--surface2)}
+.day.muted-day{opacity:.3;pointer-events:none}
+.day.today{background:var(--surface2);font-weight:700}
+.day.selected{background:var(--accent);color:var(--accentText);font-weight:600}
+.day.has-event:after{
+  content:"";width:4px;height:4px;border-radius:50%;
+  background:var(--accent);position:absolute;bottom:4px;left:calc(50% - 2px);
 }
-.file-name-text.has-file{color:var(--text);font-weight:500}
+.day.selected.has-event:after{background:var(--accentText)}
 
 /* =========================================
-   8. Distinct Layout Styles (3 Real Structures)
+   7. Bottom Navigation (Preserved)
+   ========================================= */
+.nav-bottom{
+  position:fixed!important;display:flex!important;visibility:visible!important;
+  z-index:999;bottom:0;left:0;right:0;
+  padding:9px 14px calc(10px + env(safe-area-inset-bottom));
+  justify-content:center;pointer-events:none;
+}
+.nav-inner{
+  pointer-events:auto;display:flex;align-items:center;gap:5px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
+  border-radius:23px;padding:6px;
+  width:min(calc(100% - 4px),520px);min-height:68px;
+  box-shadow:0 9px 28px rgba(50,40,30,.14);
+  justify-content:space-between;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.nav-link{
+  position:relative;appearance:none;border:0;background:transparent;
+  color:var(--muted);padding:0;border-radius:17px;font-size:0;
+  display:grid;place-items:center;flex:1 1 0;min-width:0;
+  height:54px;min-height:54px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-link svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.nav-link.active{
+  background:var(--surface2);color:var(--accent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.nav-link.active svg{transform:translateY(-1px);stroke-width:2.15}
+.nav-link.active:after{
+  content:"";position:absolute;bottom:5px;width:4px;height:4px;
+  border-radius:50%;background:var(--accent);
+}
+.nav-link:active{transform:scale(.94)}
+.nav-top,.nav-side{display:none!important}
+
+/* =========================================
+   8. THREE DISTINCT STRUCTURAL LAYOUTS
    ========================================= */
 
-/* (A) 簡約卡片式：整齊 12 欄卡片網格、留白與柔和陰影 */
+/* --- 排版 A：簡約卡片式 (Minimal Card Grid) --- */
+body.layout-minimal .grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:20px;
+}
 body.layout-minimal .card{
-  border-radius:22px;
-  box-shadow:var(--shadow);
+  background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--text) 6.5%,transparent),0 2px 6px color-mix(in srgb,var(--text) 3%,transparent);
+}
+body.layout-minimal .stat{
+  background:var(--surface2);
+  border-radius:18px;
+  padding:18px 16px;
 }
 
-/* (B) 手帳編輯式：雜誌分欄、細線分隔、編輯式文字層次 */
-body.layout-editorial .grid{
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  column-gap:26px;
-  row-gap:10px;
+/* --- 排版 B：手帳編輯式 (Editorial Magazine) --- */
+body.layout-editorial .app{max-width:1080px}
+body.layout-editorial .topbar{
+  padding-bottom:16px;
+  border-bottom:1.5px solid color-mix(in srgb,var(--text) 22%,var(--line));
+  margin-bottom:28px;
 }
-body.layout-editorial .span-8{grid-column:span 4}
-body.layout-editorial .span-6{grid-column:span 3}
-body.layout-editorial .span-4{grid-column:span 2}
-body.layout-editorial .span-12{grid-column:span 6}
-body.layout-editorial .greeting h2,
-body.layout-editorial .page > .section-head h2,
-body.layout-editorial .card h3,
-body.layout-editorial .calendar-head strong{
-  font-family:"Noto Serif TC",Georgia,serif;
-  letter-spacing:.02em;
+body.layout-editorial .brand h1{
+  font-family:var(--font-serif);
+  font-size:21px;
+  letter-spacing:.06em;
+}
+body.layout-editorial .moonmark{
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:50%;
 }
 body.layout-editorial .greeting{
-  padding-bottom:18px;
+  padding-bottom:22px;
   border-bottom:1px solid var(--line);
+  margin-bottom:28px;
 }
-body.layout-editorial .page > .section-head{
-  padding-bottom:12px;
+body.layout-editorial .greeting .eyebrow{
+  letter-spacing:.22em;
+  font-size:10.5px;
+}
+body.layout-editorial .greeting h2{
+  font-family:var(--font-serif);
+  font-weight:600;
+  letter-spacing:.01em;
+}
+body.layout-editorial .section-head{
+  padding-bottom:10px;
+  border-bottom:1px solid color-mix(in srgb,var(--text) 18%,var(--line));
+  margin-bottom:16px;
+}
+body.layout-editorial .section-head h2{
+  font-family:var(--font-serif);
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+body.layout-editorial .card .section-head{
   border-bottom:1px solid var(--line);
+  padding-bottom:10px;
+  margin-bottom:14px;
 }
-body.layout-editorial .card,
-body.layout-editorial .semester-banner{
+body.layout-editorial .card h3{
+  font-family:var(--font-serif);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+body.layout-editorial .grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:36px;
+  row-gap:28px;
+}
+body.layout-editorial .card{
   background:transparent;
   border:0;
-  border-top:1px solid var(--line);
+  border-top:2px solid color-mix(in srgb,var(--text) 20%,var(--line));
   border-radius:0;
   box-shadow:none;
-  padding:22px 8px;
+  padding:18px 0 8px;
 }
-body.layout-editorial .week-switcher{
-  background:transparent;
-  border:0;
-  border-top:1px solid var(--line);
+body.layout-editorial .page > .card{
+  border-top:0;
+  padding:8px 0 12px;
+}
+@media(min-width:761px){
+  body.layout-editorial .grid > .span-8,
+  body.layout-editorial .grid > .span-6:nth-of-type(odd),
+  body.layout-editorial #page-home .grid > .span-6:nth-child(3){
+    padding-right:32px;
+    border-right:1px solid var(--line);
+  }
+  body.layout-editorial .grid > .span-4,
+  body.layout-editorial .grid > .span-6:nth-of-type(even),
+  body.layout-editorial #page-home .grid > .span-6:nth-child(4){
+    padding-left:4px;
+  }
+}
+body.layout-editorial .stats{
+  gap:20px;
   border-bottom:1px solid var(--line);
-  border-radius:0;
-  padding:10px 2px;
-}
-body.layout-editorial .account-trigger,
-body.layout-editorial .header-date{
-  background:transparent;
+  padding-bottom:16px;
 }
 body.layout-editorial .stat{
   background:transparent;
   border-radius:0;
   border-left:2px solid var(--accent);
-  padding:8px 12px;
+  padding:4px 0 4px 14px;
 }
-body.layout-editorial .stat strong{font-family:"Noto Serif TC",Georgia,serif}
-body.layout-editorial .item{border-bottom:1px dashed var(--line)}
-body.layout-editorial .tab{border-radius:6px;background:transparent}
-@media(min-width:761px){
-  body.layout-editorial #page-home .span-4{
-    border-left:1px solid var(--line);
-    padding-left:24px;
-  }
-  body.layout-editorial #page-home .span-6:nth-of-type(4){
-    border-left:1px solid var(--line);
-    padding-left:24px;
-  }
-  body.layout-editorial #page-settings .span-6:last-child{
-    border-left:1px solid var(--line);
-    padding-left:24px;
-  }
+body.layout-editorial .stat strong{
+  font-family:var(--font-serif);
+  font-size:32px;
+  font-weight:600;
 }
+body.layout-editorial .item{
+  padding:14px 0;
+  border-bottom:1px dashed color-mix(in srgb,var(--line) 95%,var(--muted) 20%);
+}
+body.layout-editorial .item:last-child{border-bottom:0}
+body.layout-editorial .btn{border-radius:4px}
+body.layout-editorial .btn.smallbtn{border-radius:4px}
+body.layout-editorial .quick-btn{
+  border-radius:4px;
+  background:transparent;
+  border:1px solid color-mix(in srgb,var(--text) 22%,var(--line));
+}
+body.layout-editorial .quick-btn.primary{
+  background:var(--text);
+  color:var(--bg);
+  border-color:var(--text);
+}
+body.layout-editorial .tab{border-radius:4px;background:transparent}
+body.layout-editorial .tab.active{
+  background:color-mix(in srgb,var(--accent) 20%,var(--surface2));
+  color:var(--text);
+  border-color:var(--accent);
+}
+body.layout-editorial .choice-pill,
+body.layout-editorial .layout-option,
+body.layout-editorial .color-item,
+body.layout-editorial .file-picker{border-radius:4px;background:transparent}
+body.layout-editorial .day{border-radius:4px}
+body.layout-editorial .header-date{border-radius:4px;background:transparent}
 
-/* (C) 輕玻璃質感：半透明毛玻璃卡片、模糊背景與柔和光影 */
-body.layout-glass .card,
-body.layout-glass .semester-banner,
-body.layout-glass .week-switcher,
-body.layout-glass .modal,
-body.layout-glass .nav-inner{
-  background:color-mix(in srgb,var(--surface) 64%,transparent);
-  border:1px solid color-mix(in srgb,#ffffff 46%,var(--line));
-  backdrop-filter:blur(22px) saturate(140%);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);
-  box-shadow:0 16px 40px color-mix(in srgb,var(--text) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
+/* --- 排版 C：輕玻璃質感 (Soft Glassmorphism) --- */
+body.layout-glass{
+  background:var(--bg);
+  overflow-x:hidden;
 }
-body.layout-glass .card,
-body.layout-glass .semester-banner{border-radius:26px}
-body.layout-glass .stat,
-body.layout-glass .tab,
+body.layout-glass::before,
+body.layout-glass::after{
+  content:"";
+  position:fixed;
+  z-index:0;
+  pointer-events:none;
+  border-radius:50%;
+  filter:blur(72px);
+  opacity:.75;
+}
+body.layout-glass::before{
+  width:52vw;height:52vw;max-width:560px;max-height:560px;
+  top:-12vh;left:-10vw;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%);
+}
+body.layout-glass::after{
+  width:58vw;height:58vw;max-width:620px;max-height:620px;
+  bottom:-10vh;right:-12vw;
+  background:radial-gradient(circle,color-mix(in srgb,var(--surface2) 85%,var(--accent) 25%),transparent 72%);
+}
+body.layout-glass .grid{gap:20px}
+body.layout-glass .card{
+  background:color-mix(in srgb,var(--surface) 58%,transparent);
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  border:1px solid color-mix(in srgb,#ffffff 48%,var(--line));
+  border-radius:28px;
+  padding:24px;
+  box-shadow:
+    0 18px 44px color-mix(in srgb,var(--text) 9%,transparent),
+    inset 0 1px 0 color-mix(in srgb,#ffffff 55%,transparent);
+}
+body.layout-glass .stat{
+  background:color-mix(in srgb,var(--surface) 46%,transparent);
+  border:1px solid color-mix(in srgb,#ffffff 42%,var(--line));
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:20px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 45%,transparent);
+}
+body.layout-glass .moonmark,
 body.layout-glass .header-date,
-body.layout-glass .account-trigger,
+body.layout-glass .tab,
+body.layout-glass .quick-btn:not(.primary),
+body.layout-glass .choice-pill,
+body.layout-glass .layout-option,
+body.layout-glass .color-item,
+body.layout-glass .file-picker,
 body.layout-glass input,
 body.layout-glass textarea,
 body.layout-glass select{
-  background:color-mix(in srgb,var(--surface) 54%,transparent);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-}
-body.layout-glass .btn.secondary{
-  background:color-mix(in srgb,var(--surface2) 60%,transparent);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--surface) 52%,transparent);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-color:color-mix(in srgb,#ffffff 40%,var(--line));
 }
 body.layout-glass .tab.active{
-  background:color-mix(in srgb,var(--accent) 26%,color-mix(in srgb,var(--surface) 62%,transparent));
-  border-color:var(--tab-active-border);
+  background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--surface) 78%,transparent));
+  color:var(--text);
+  border-color:var(--accent);
+}
+body.layout-glass .btn{border-radius:999px}
+body.layout-glass .quick-btn{border-radius:18px}
+body.layout-glass .nav-inner{
+  background:color-mix(in srgb,var(--surface) 64%,transparent);
+  border:1px solid color-mix(in srgb,#ffffff 45%,var(--line));
+  backdrop-filter:blur(26px) saturate(160%);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);
+  box-shadow:0 14px 36px color-mix(in srgb,var(--text) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#ffffff 50%,transparent);
+}
+body.layout-glass .modal{
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:blur(28px) saturate(150%);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);
+  border:1px solid color-mix(in srgb,#ffffff 45%,var(--line));
 }
 
 /* =========================================
-   9. Bottom Dock, Modals, Auth & Toast
+   9. Modals, Auth & Toast
    ========================================= */
-.nav-bottom{
-  position:fixed;
-  z-index:40;
-  bottom:0;left:0;right:0;
-  padding:9px 14px calc(10px + env(safe-area-inset-bottom));
-  display:flex;
-  justify-content:center;
-  pointer-events:none;
-}
-.nav-inner{
-  pointer-events:auto;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  background:color-mix(in srgb,var(--surface) 94%,transparent);
-  border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
-  border-radius:23px;
-  padding:6px;
-  width:min(calc(100% - 4px),520px);
-  min-height:68px;
-  box-shadow:0 9px 28px rgba(50,40,30,.14);
-  justify-content:space-between;
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-}
-.nav-link{
-  position:relative;
-  appearance:none;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  padding:0;
-  border-radius:17px;
-  display:grid;
-  place-items:center;
-  flex:1 1 0;
-  min-width:0;
-  height:54px;
-  transition:background .18s ease,color .18s ease,transform .18s ease;
-}
-.nav-link svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
-.nav-link.active{
-  background:var(--tab-active-bg);
-  color:var(--text);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
-}
-.nav-link.active svg{transform:translateY(-1px);stroke-width:2.15}
-.nav-link.active:after{
-  content:"";
-  position:absolute;
-  bottom:5px;
-  width:4px;height:4px;
-  border-radius:50%;
-  background:var(--accent);
-}
-.nav-link:active{transform:scale(.94)}
-
 .modal-backdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(35,30,25,.35);
+  display:none;position:fixed;inset:0;
+  background:rgba(30,26,22,.36);
   backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
-  z-index:60;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
+  z-index:1000;align-items:center;justify-content:center;padding:18px;
 }
 .modal-backdrop.open{display:flex}
 .modal{
-  width:min(560px,100%);
-  max-height:90vh;
-  overflow:auto;
+  width:min(520px,100%);max-height:90vh;overflow:auto;
   background:var(--surface);
   border:1px solid var(--line);
-  border-radius:24px;
-  padding:22px;
-  box-shadow:0 20px 70px rgba(0,0,0,.2);
+  border-radius:24px;padding:24px;
+  box-shadow:0 24px 70px rgba(0,0,0,.22);
 }
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.modal-head h3{margin:0;font-size:19px;font-weight:600}
-.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;
+}
+.modal-head h3{margin:0;font-size:18px;font-weight:600}
+.modal-actions{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:20px;padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.setting-block{padding:16px 0;border-top:1px solid var(--line);margin-top:16px}
+.setting-block h3{margin:0 0 10px;font-size:14.5px}
 
-.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-.auth-wrap{max-width:440px;margin:8vh auto;padding:25px}
-.auth-wrap .card{padding:25px}
+.auth-wrap{max-width:420px;margin:8vh auto;padding:20px}
+.auth-wrap .card{padding:28px}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+
 .toast{
-  position:fixed;
-  bottom:calc(90px + env(safe-area-inset-bottom));
-  left:50%;
-  transform:translateX(-50%);
-  z-index:90;
-  background:var(--text);
-  color:var(--surface);
-  padding:10px 16px;
-  border-radius:99px;
-  font-size:12px;
-  font-weight:500;
-  white-space:nowrap;
-  max-width:calc(100vw - 32px);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  box-shadow:0 8px 24px rgba(0,0,0,.18);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .2s ease,transform .2s ease;
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%);
+  z-index:1100;background:var(--text);color:var(--surface);
+  padding:9px 18px;border-radius:999px;font-size:12.5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;
+  max-width:90vw;text-align:center;
 }
-.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.toast.show{display:block}
 
 /* =========================================
    10. Responsive Adjustments
    ========================================= */
-@media(min-width:761px) and (max-width:980px){
-  .weekday-tab{font-size:11.5px;padding:7px 3px}
-}
 @media(max-width:760px){
-  .app{padding:16px 15px calc(104px + env(safe-area-inset-bottom))}
-  .topbar{margin-bottom:22px}
-  .grid{gap:11px}
-  .span-8,.span-6,.span-4,.span-12{grid-column:span 12}
-  body.layout-editorial .grid{column-gap:0;row-gap:6px}
-  body.layout-editorial .span-8,
-  body.layout-editorial .span-6,
-  body.layout-editorial .span-4,
-  body.layout-editorial .span-12{grid-column:span 6}
-  body.layout-editorial .card{padding:16px 4px 20px}
-  .card{padding:16px}
-  .greeting h2{font-size:28px}
-  .stats{gap:8px}
-  .stat{padding:12px 10px}
-  .stat strong{font-size:24px}
-
-  .account-trigger{
-    height:36px;
-    max-width:142px;
-    padding:2px 2px 2px 10px;
-    gap:6px;
-  }
-  .account-name{font-size:12px;max-width:84px}
-  .account-avatar{width:30px;height:30px;min-width:30px;flex:0 0 30px;font-size:12px}
-  .account-trigger.no-name{width:36px}
-  .account-trigger.no-name .account-avatar{width:34px;height:34px;min-width:34px;flex:0 0 34px}
-
-  #page-tasks .tabs{
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    width:100%;
-    gap:6px;
-  }
-  #page-tasks .tabs .tab{min-width:0;width:100%;padding:7px 8px}
-
-  #weekdayTabs{gap:4px}
-  .weekday-tab{
-    min-height:34px;
-    padding:6px 2px;
-    font-size:11.5px;
-    letter-spacing:-.01em;
-  }
-  .weekday-tab .day-short{display:inline}
-  .weekday-tab .day-full{display:none}
-
-  .week-switcher{padding:8px;gap:8px}
-  .week-select{flex:1 1 auto;min-width:104px}
-  .week-switcher-actions{width:100%;justify-content:flex-end}
+  .app{padding:16px 16px 104px}
+  .grid,body.layout-minimal .grid,body.layout-glass .grid,body.layout-editorial .grid{gap:14px}
+  .span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}
+  .card,body.layout-minimal .card,body.layout-glass .card{padding:18px;border-radius:20px}
+  body.layout-editorial .card{padding:16px 0 6px;border-radius:0}
+  .greeting h2{font-size:27px}
+  .topbar{margin-bottom:18px}
+  .quick-actions{grid-template-columns:1fr 1fr}
+  .quick-btn{height:42px;padding:0 12px;font-size:13px}
+  .quick-btn .qb-arrow{display:none}
   .nav-bottom{padding-left:10px;padding-right:10px}
   .nav-inner{width:100%;min-height:66px;gap:4px;padding:6px}
-  .nav-link{height:52px}
+  .nav-link{height:52px;min-height:52px}
+  .nav-link svg{width:21px;height:21px}
 }
-@media(max-width:390px){
-  #weekdayTabs{gap:3px}
-  .weekday-tab{font-size:10.5px;padding:6px 1px}
-  .account-name{max-width:64px}
-  .form-grid{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="layout-minimal">
-<div class="glass-bg-orb" aria-hidden="true"></div>
 
-<!-- 登入／註冊畫面 -->
+<!-- 登入 / 註冊畫面 -->
 <div id="authScreen" class="auth-wrap" style="display:none">
   <div class="card">
     <div class="brand" style="margin-bottom:22px">
       <div class="moonmark">☾</div>
       <div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div>
     </div>
-    <h2 style="margin:0 0 7px">歡迎回來</h2>
-    <p class="muted small" style="margin:0 0 16px">登入後即可同步你的行事曆與個人設定。</p>
-    <form id="authForm">
-      <div class="field">
-        <label for="authEmail">電子郵件</label>
-        <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-      </div>
-      <div class="field">
-        <label for="authPassword">密碼</label>
-        <input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元" required>
-      </div>
-      <div class="row">
-        <button class="btn" type="submit" id="loginBtn">登入</button>
-        <button class="btn secondary" type="button" id="registerBtn">建立帳號</button>
-      </div>
-    </form>
-    <p class="small muted" id="authMessage" style="margin-top:14px">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
+    <h2 style="margin:0 0 6px;font-size:22px">歡迎回來</h2>
+    <p class="muted small" style="margin:0 0 18px">登入後即可同步你的行事曆與個人設定。</p>
+    <div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field"><label>密碼</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
+    <div class="auth-actions">
+      <button class="btn" id="loginBtn" type="button">登入</button>
+      <button class="btn secondary" id="registerBtn" type="button">建立帳號</button>
+    </div>
+    <p class="small muted" id="authMessage" style="margin:16px 0 0;line-height:1.5">使用電子郵件與密碼登入。你的資料會保存在個人帳號中。</p>
   </div>
 </div>
 
 <!-- 主應用程式 -->
 <div id="mainApp" class="home-active" style="display:none">
   <div class="app">
-    <!-- 雲端同步異常診斷提示條（僅在異常時顯示） -->
-    <div class="sync-banner" id="syncBanner" role="alert">
-      <div class="sync-banner-msg">
-        <strong>雲端資料尚未連線</strong>
-        <span id="syncBannerText"></span>
-      </div>
-      <div class="sync-banner-actions">
-        <button type="button" class="btn secondary smallbtn" id="retrySyncBtn">重新連線</button>
-        <button type="button" class="icon-btn" id="dismissSyncBtn" aria-label="關閉提示">✕</button>
-      </div>
-    </div>
-
-    <!-- 頂部導覽列 -->
     <header class="topbar">
       <div class="brand">
         <div class="moonmark">☾</div>
-        <div>
-          <h1>Moonlight</h1>
-          <small>把每一天安排得剛剛好</small>
-        </div>
+        <div><h1>Moonlight</h1><small>把每一天安排得剛剛好</small></div>
       </div>
       <div class="top-actions">
         <div class="header-date" id="headerTodayDate"></div>
-        <button type="button" class="account-trigger no-name" id="accountBtn" aria-label="帳號設定" title="帳號設定">
-          <span class="account-name"></span>
-          <span class="account-avatar">✦</span>
-        </button>
+        <button class="avatar" id="accountBtn" type="button" title="帳號設定" aria-label="帳號設定">✦</button>
       </div>
     </header>
 
+    <!-- 資料庫連線異常診斷提示條 -->
+    <div class="sync-alert" id="syncAlert" role="alert">
+      <div>
+        <strong id="syncAlertTitle">雲端資料尚未連線（目前使用本機暫存）</strong>
+        <span id="syncAlertDetail"></span>
+      </div>
+      <button class="btn secondary smallbtn" type="button" id="retrySyncBtn">重新連線</button>
+    </div>
+
     <main>
-      <!-- 1. 首頁（已還原原始外觀；問候標題僅在此頁顯示） -->
+      <!-- 1. 首頁（專屬問候標題僅於此頁顯示） -->
       <section class="page active" id="page-home">
         <section class="greeting">
           <div class="eyebrow" id="todayLabel"></div>
@@ -1122,16 +952,22 @@ body.layout-glass .tab.active{
 
           <div class="card span-4">
             <div class="section-head"><h3>快速新增</h3></div>
-            <div class="stack">
-              <button type="button" class="btn" onclick="openEditor('task')">＋ 新增待辦</button>
-              <button type="button" class="btn secondary" onclick="openEditor('event')">＋ 新增行程</button>
+            <div class="quick-actions">
+              <button class="quick-btn primary" type="button" onclick="openEditor('task')">
+                <span class="qb-left"><span class="qb-plus">＋</span>新增待辦</span>
+                <span class="qb-arrow">→</span>
+              </button>
+              <button class="quick-btn" type="button" onclick="openEditor('event')">
+                <span class="qb-left"><span class="qb-plus">＋</span>新增行程</span>
+                <span class="qb-arrow">→</span>
+              </button>
             </div>
           </div>
 
           <div class="card span-6">
             <div class="section-head">
               <h3>我的待辦</h3>
-              <button type="button" class="btn secondary smallbtn" onclick="showPage('tasks')">查看全部</button>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('tasks')">查看全部</button>
             </div>
             <div id="homeTasks"></div>
           </div>
@@ -1139,7 +975,7 @@ body.layout-glass .tab.active{
           <div class="card span-6">
             <div class="section-head">
               <h3>近期行程</h3>
-              <button type="button" class="btn secondary smallbtn" onclick="showPage('events')">查看行程</button>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('events')">查看行程</button>
             </div>
             <div id="homeEvents"></div>
           </div>
@@ -1147,85 +983,89 @@ body.layout-glass .tab.active{
           <div class="card span-12">
             <div class="section-head">
               <h3>月曆</h3>
-              <button type="button" class="btn secondary smallbtn" onclick="showPage('calendar')">開啟完整月曆</button>
+              <button class="btn secondary smallbtn" type="button" onclick="showPage('calendar')">完整月曆</button>
             </div>
             <div id="homeCalendar"></div>
           </div>
         </div>
       </section>
 
-      <!-- 2. 待辦事項（僅保留作業／報告／考試三個按鈕；不顯示備註、已完成不計入數量） -->
+      <!-- 2. 待辦事項 -->
       <section class="page" id="page-tasks">
         <div class="section-head">
           <h2>待辦事項</h2>
-          <button type="button" class="btn" onclick="openEditor('task')">＋ 新增</button>
+          <button class="btn" type="button" onclick="openEditor('task')">＋ 新增待辦</button>
         </div>
-        <div class="tabs" id="taskFilterTabs" role="tablist" aria-label="待辦分類"></div>
-        <div class="card">
-          <div id="taskList"></div>
+        <div class="tabs">
+          <button class="tab active" type="button" data-taskfilter="all">全部</button>
+          <button class="tab" type="button" data-taskfilter="open">未完成</button>
+          <button class="tab" type="button" data-taskfilter="done">已完成</button>
         </div>
+        <div class="card"><div id="taskList"></div></div>
       </section>
 
-      <!-- 3. 課程表（學期週次＋獨立週次切換＋響應式英文星期） -->
+      <!-- 3. 課程表 -->
       <section class="page" id="page-timetable">
         <div class="section-head">
           <h2>課程表</h2>
-          <button type="button" class="btn" onclick="openEditor('class')">＋ 新增課程</button>
+          <button class="btn" type="button" onclick="openEditor('class')">＋ 新增課程</button>
         </div>
-        <div id="semesterBanner"></div>
-        <div id="moonWeekSwitcher" class="week-switcher"></div>
-        <div class="tabs" id="weekdayTabs" role="tablist" aria-label="選擇星期"></div>
-        <div class="card">
-          <div id="classList"></div>
-        </div>
+        <div class="tabs" id="weekdayTabs"></div>
+        <div class="card"><div id="classList"></div></div>
       </section>
 
       <!-- 4. 約會與行程 -->
       <section class="page" id="page-events">
         <div class="section-head">
           <h2>約會與行程</h2>
-          <button type="button" class="btn" onclick="openEditor('event')">＋ 新增行程</button>
+          <button class="btn" type="button" onclick="openEditor('event')">＋ 新增行程</button>
         </div>
-        <div class="card">
-          <div id="eventList"></div>
-        </div>
+        <div class="card"><div id="eventList"></div></div>
       </section>
 
-      <!-- 5. 完整月曆（已還原原始功能與結構） -->
+      <!-- 5. 月曆 -->
       <section class="page" id="page-calendar">
         <div class="section-head">
           <h2>月曆</h2>
-          <button type="button" class="btn secondary" onclick="jumpToday()">回到今天</button>
+          <button class="btn secondary" type="button" onclick="jumpToday()">回到今天</button>
         </div>
         <div class="card">
           <div id="fullCalendar"></div>
-          <div id="selectedDayEvents" style="margin-top:18px"></div>
+          <div id="selectedDayEvents" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)"></div>
         </div>
       </section>
 
-      <!-- 6. 外觀與設定（已還原原始結構） -->
+      <!-- 6. 外觀與設定 -->
       <section class="page" id="page-settings">
         <div class="section-head"><h2>外觀與設定</h2></div>
         <div class="grid">
           <div class="card span-6">
             <h3>主題色彩</h3>
-            <div class="stack" id="themeChoices"></div>
-            <div class="setting-block"><label for="customBg">背景顏色</label><input type="color" id="customBg"></div>
-            <div class="setting-block"><label for="customSurface">卡片顏色</label><input type="color" id="customSurface"></div>
-            <div class="setting-block"><label for="customText">文字顏色</label><input type="color" id="customText"></div>
-            <div class="setting-block"><label for="customAccent">重點顏色</label><input type="color" id="customAccent"></div>
-            <button type="button" class="btn secondary" id="resetColors">重設為所選主題</button>
+            <div class="choice-grid" id="themeChoices"></div>
+            <div class="setting-block">
+              <h3>自訂微調</h3>
+              <div class="color-grid">
+                <div class="color-item"><label for="customBg">背景顏色</label><input type="color" id="customBg"></div>
+                <div class="color-item"><label for="customSurface">卡片顏色</label><input type="color" id="customSurface"></div>
+                <div class="color-item"><label for="customText">文字顏色</label><input type="color" id="customText"></div>
+                <div class="color-item"><label for="customAccent">重點顏色</label><input type="color" id="customAccent"></div>
+              </div>
+              <button class="btn ghost smallbtn" type="button" id="resetColors">重設為所選主題</button>
+            </div>
           </div>
+
           <div class="card span-6">
             <h3>排版樣式</h3>
-            <div class="stack" id="layoutChoices"></div>
+            <div class="layout-grid" id="layoutChoices"></div>
+
             <div class="setting-block">
-              <h3>導覽方式（固定底部圖標）</h3>
-              <div class="stack" id="navChoices"></div>
+              <h3>導覽方式</h3>
+              <div class="small muted">固定底部圖標導覽，單手即可快速切換六個頁面。</div>
             </div>
+
             <div class="setting-block">
               <h3>動畫效果</h3>
-              <label for="motionSelect">淡入淡出速度</label>
+              <label for="motionSelect">轉場與淡入速度</label>
               <select id="motionSelect">
                 <option value="180">快速</option>
                 <option value="260">柔和（推薦）</option>
@@ -1233,2049 +1073,944 @@ body.layout-glass .tab.active{
                 <option value="0">關閉動畫</option>
               </select>
             </div>
-            <p class="small muted">外觀設定會與目前登入的帳號同步。</p>
+            <p class="small muted" id="syncStatus" style="margin:14px 0 0">所有外觀設定會自動同步至目前登入的帳號。</p>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- 固定底部導覽列 -->
-  <nav class="nav-bottom" aria-label="主要導覽">
-    <div class="nav-inner" id="bottomNav"></div>
-  </nav>
+  <nav class="nav-bottom" aria-label="主導覽"><div class="nav-inner" id="bottomNav"></div></nav>
 </div>
 
-<!-- 新增／編輯項目彈窗（含內建兩段式刪除確認） -->
-<div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+<!-- 編輯 / 新增視窗 -->
+<div class="modal-backdrop" id="editorModal">
   <div class="modal">
     <div class="modal-head">
       <h3 id="editorTitle">新增</h3>
-      <button type="button" class="icon-btn" onclick="closeModal('editorModal')" aria-label="關閉">✕</button>
+      <button class="icon-btn" type="button" onclick="closeModal('editorModal')" aria-label="關閉">✕</button>
     </div>
     <form id="editorForm">
       <div id="editorFields"></div>
-      <div class="modal-foot">
+      <div class="modal-actions">
         <button type="button" class="btn danger" id="deleteItemBtn" style="display:none">刪除</button>
         <div class="row" style="margin-left:auto">
           <button type="button" class="btn secondary" onclick="closeModal('editorModal')">取消</button>
-          <button type="submit" class="btn">儲存</button>
+          <button class="btn" type="submit">儲存</button>
         </div>
       </div>
     </form>
   </div>
 </div>
 
-<!-- 學期期間設定彈窗 -->
-<div class="modal-backdrop" id="semesterModal" role="dialog" aria-modal="true" aria-labelledby="semesterModalTitle">
+<!-- 個人帳號視窗 -->
+<div class="modal-backdrop" id="accountModal">
   <div class="modal">
     <div class="modal-head">
-      <h3 id="semesterModalTitle">設定學期週次</h3>
-      <button type="button" class="icon-btn" onclick="closeModal('semesterModal')" aria-label="關閉">✕</button>
+      <h3>個人帳號</h3>
+      <button class="icon-btn" type="button" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
     </div>
-    <form id="semesterForm">
-      <div class="form-grid">
-        <div class="field">
-          <label for="semStartInput">第一週開始日期</label>
-          <input id="semStartInput" type="date" required>
-        </div>
-        <div class="field">
-          <label for="semEndInput">最後一週結束日期</label>
-          <input id="semEndInput" type="date" required>
-        </div>
-      </div>
-      <div class="field">
-        <label for="semWeeksInput">學期總週數（與結束日期自動連動）</label>
-        <input id="semWeeksInput" type="number" min="1" max="52" value="18">
-        <div class="preset-row">
-          <button type="button" class="btn secondary smallbtn" onclick="applySemesterPreset(16)">16 週</button>
-          <button type="button" class="btn secondary smallbtn" onclick="applySemesterPreset(18)">18 週</button>
-          <button type="button" class="btn secondary smallbtn" onclick="applySemesterPreset(20)">20 週</button>
-        </div>
-      </div>
-      <p class="small muted" id="semPreviewText" style="margin:6px 0 0;line-height:1.5">學期結束隔日起，系統將自動清空課表課程，方便迎接新學期。</p>
-      <div class="modal-foot">
-        <button type="button" class="btn danger" id="clearSemesterBtn" style="display:none">清除設定</button>
-        <div class="row" style="margin-left:auto">
-          <button type="button" class="btn secondary" onclick="closeModal('semesterModal')">取消</button>
-          <button type="submit" class="btn">儲存學期</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- 個人帳號彈窗（頭像先顯示檔名，按儲存才更新） -->
-<div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="accountModalTitle">個人帳號</h3>
-      <button type="button" class="icon-btn" onclick="closeModal('accountModal')" aria-label="關閉">✕</button>
-    </div>
-    <div class="field">
-      <label for="nickname">暱稱（將顯示在右上角頭像旁）</label>
-      <input id="nickname" placeholder="輸入你的暱稱">
-    </div>
+    <div class="field"><label for="nickname">暱稱</label><input id="nickname" placeholder="輸入你的暱稱"></div>
     <div class="field">
       <label for="avatarFile">頭像圖片</label>
-      <div class="file-picker-row">
-        <input id="avatarFile" class="file-input-hidden" type="file" accept="image/*">
-        <button type="button" class="btn secondary smallbtn" id="avatarPickBtn">選擇檔案</button>
-        <span class="file-name-text" id="avatarFileName">尚未選擇新檔案</span>
+      <div class="file-picker">
+        <button class="btn secondary smallbtn" type="button" id="avatarPickBtn">選擇檔案</button>
+        <span class="file-name muted small" id="avatarFileName">尚未選擇檔案</span>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
       </div>
-      <p class="small muted" style="margin:6px 0 0">選擇圖片後需點擊「儲存資料」才會更新右上角頭像。</p>
     </div>
-    <div class="row between" style="padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap">
-      <span class="small muted" id="accountEmail" style="overflow-wrap:anywhere"></span>
-      <button type="button" class="btn danger smallbtn" id="logoutBtn">登出</button>
-    </div>
-    <div class="modal-foot" style="justify-content:flex-end">
-      <button type="button" class="btn secondary" onclick="closeModal('accountModal')">取消</button>
-      <button type="button" class="btn" id="saveAccount">儲存資料</button>
+    <div class="small muted" id="accountEmail" style="margin-bottom:4px"></div>
+    <div class="modal-actions">
+      <button class="btn danger" type="button" id="logoutBtn">登出</button>
+      <button class="btn" type="button" id="saveAccount">儲存資料</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast"></div>
 
-<!-- 核心 Firebase SDK（按需延後載入 Firestore 以加速啟動與連線） -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
 <script>
-// =========================================
-// 1. Firebase Initialization & Lazy Firestore
-// =========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
-  authDomain: "sylvia-1123.firebaseapp.com",
-  databaseURL: "https://sylvia-1123-default-rtdb.firebaseio.com",
-  projectId: "sylvia-1123",
-  storageBucket: "sylvia-1123.firebasestorage.app",
-  messagingSenderId: "866122912888",
-  appId: "1:866122912888:web:f9ee6d4cf21b061c7a098d"
+const firebaseConfig={
+  apiKey:"AIzaSyAqu46--3G0Z-SqR77x81bAwxLzWuvtG1U",
+  authDomain:"sylvia-1123.firebaseapp.com",
+  databaseURL:"https://sylvia-1123-default-rtdb.firebaseio.com",
+  projectId:"sylvia-1123",
+  storageBucket:"sylvia-1123.firebasestorage.app",
+  messagingSenderId:"866122912888",
+  appId:"1:866122912888:web:f9ee6d4cf21b061c7a098d"
 };
-
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const rtdb = firebase.database();
+const auth=firebase.auth(), db=firebase.firestore(), rtdb=firebase.database();
+try{ db.settings({ experimentalForceLongPolling: true }); }catch(_){}
 
-try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
+const $=id=>document.getElementById(id);
 
-const FIRESTORE_SDK_URL = "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js";
-let firestoreSdkPromise = null;
-let firestoreDb = null;
-let fsPersistenceAttempted = false;
-
-function loadFirestoreSdk() {
-  if (typeof firebase.firestore === "function") return Promise.resolve();
-  if (firestoreSdkPromise) return firestoreSdkPromise;
-  firestoreSdkPromise = new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = FIRESTORE_SDK_URL;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      firestoreSdkPromise = null;
-      reject({ code: "unavailable", message: "無法載入 Firestore 模組，請檢查網路連線。" });
-    };
-    document.head.appendChild(s);
-  });
-  return firestoreSdkPromise;
-}
-
-async function getFirestoreDb() {
-  if (firestoreDb) return firestoreDb;
-  await loadFirestoreSdk();
-  firestoreDb = firebase.firestore();
-  try { firestoreDb.settings({ experimentalAutoDetectLongPolling: true }); } catch (_) {}
-  if (!fsPersistenceAttempted) {
-    fsPersistenceAttempted = true;
-    try { firestoreDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (_) {}
-  }
-  return firestoreDb;
-}
-
-// =========================================
-// 2. Constants, Helpers & App State
-// =========================================
-const $ = id => document.getElementById(id);
-const TASK_TYPES = ["作業", "報告", "考試"];
-const DAYS_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-const themes = {
-  cream: { bg: "#f3efe9", surface: "#fffdf9", surface2: "#ebe4da", text: "#514a43", muted: "#91877c", accent: "#9b8874", accentText: "#fff", line: "#e8e0d6" },
-  blue:  { bg: "#edf1f2", surface: "#fbfdfd", surface2: "#dfe8eb", text: "#46545b", muted: "#829198", accent: "#718d9b", accentText: "#fff", line: "#dce5e8" },
-  pink:  { bg: "#f3eded", surface: "#fffafa", surface2: "#eadcdd", text: "#594c50", muted: "#9a858b", accent: "#aa858e", accentText: "#fff", line: "#eadfe1" },
-  dark:  { bg: "#242630", surface: "#30333f", surface2: "#3b3f4d", text: "#eceaf0", muted: "#a6a4b1", accent: "#a89bbd", accentText: "#242630", line: "#454957" }
+const themes={
+  cream:{name:"奶油米白",bg:"#f3efe9",surface:"#fffdf9",surface2:"#ebe4da",text:"#514a43",muted:"#91877c",accent:"#9b8874",accentText:"#fff",line:"#e8e0d6"},
+  blue:{name:"霧感藍灰",bg:"#edf1f2",surface:"#fbfdfd",surface2:"#dfe8eb",text:"#46545b",muted:"#829198",accent:"#718d9b",accentText:"#fff",line:"#dce5e8"},
+  pink:{name:"灰粉奶茶",bg:"#f3eded",surface:"#fffafa",surface2:"#eadcdd",text:"#594c50",muted:"#9a858b",accent:"#aa858e",accentText:"#fff",line:"#eadfe1"},
+  dark:{name:"午夜深色",bg:"#242630",surface:"#30333f",surface2:"#3b3f4d",text:"#eceaf0",muted:"#a6a4b1",accent:"#a89bbd",accentText:"#242630",line:"#454957"}
 };
 
-const navItems = [
-  ["home", "首頁"],
-  ["tasks", "待辦"],
-  ["timetable", "課表"],
-  ["events", "行程"],
-  ["calendar", "月曆"],
-  ["settings", "設定"]
+const layoutDefs=[
+  ["minimal","簡約卡片式","整齊的卡片網格、充裕留白與柔和立體陰影"],
+  ["editorial","手帳編輯式","雜誌分欄、細線分隔與襯線編輯文字層次"],
+  ["glass","輕玻璃質感","半透明毛玻璃卡片、模糊背景與柔和光影"]
 ];
 
-const iconSvg = {
-  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
-  tasks: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 12 2.2 2.2L16 8.5M8 7h2"/></svg>',
-  timetable: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h3M8 16.5h3M15 13h2"/></svg>',
-  events: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>',
-  calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>',
-  settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"/></svg>'
+const defaultData={
+  tasks:[],classes:[],events:[],
+  profile:{nickname:"",avatar:""},
+  settings:{theme:"cream",layout:"minimal",nav:"bottom",motion:"260",custom:null},
+  updatedAt:0
 };
 
-const defaultData = {
-  tasks: [],
-  classes: [],
-  events: [],
-  semester: { start: "", end: "", clearedForEnd: "" },
-  profile: { nickname: "", avatar: "" },
-  settings: { theme: "cream", layout: "minimal", motion: "260", custom: null },
-  updatedAt: 0
-};
-
-let data = cloneDefault();
-let currentUser = null;
-let unsubscribe = null;
-let activePage = "home";
-let taskFilter = "作業";
-let selectedWeekday = (new Date().getDay() + 6) % 7;
-let selectedWeek = null;
-let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let selectedDate = todayLocal();
-let editing = null;
-let pendingAvatar = null;
-let avatarReadyPromise = null;
-let deleteConfirmTimer = null;
-let clearSemConfirmTimer = null;
-let toastTimer = null;
-
-// 雲端同步狀態（增量欄位追蹤）
-let storageBackend = "rtdb";
-let syncSessionId = 0;
-let saveDebounceTimer = null;
-let cloudReady = false;
-let cloudHasFullDoc = false;
-let dirtyScopes = new Set();
-let localVersion = 0;
-let pendingWrites = 0;
-let optimisticUid = null;
-let optimisticEmail = "";
-let bootedUid = null;
-
-function cloneDefault() {
+function cloneDefault(){
   return JSON.parse(JSON.stringify(defaultData));
 }
-
-function genId(prefix = "id") {
-  if (window.crypto && typeof crypto.randomUUID === "function") {
-    try { return crypto.randomUUID(); } catch (_) {}
-  }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+function genId(){
+  if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function today(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-function esc(s = "") {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
+let data=cloneDefault(),
+    currentUser=null,
+    unsubscribe=null,
+    saveTimer=null,
+    storageBackend="firestore",
+    cloudReady=false,
+    activePage="home",
+    taskFilter="all",
+    selectedWeekday=(new Date().getDay()+6)%7,
+    calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),
+    selectedDate=today(),
+    editing=null,
+    localVersion=0,
+    pendingWrites=0,
+    deleteConfirmTimer=null,
+    pendingAvatarDataUrl=null,
+    avatarProcessingPromise=null,
+    avatarSelectSeq=0;
 
-function toLocalISO(dateObj) {
-  const y = dateObj.getFullYear();
-  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const d = String(dateObj.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
+const iconSvg={
+  home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8 12 2.2 2.2L16 8.5M8 7h2"/></svg>',
+  timetable:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h3M8 16.5h3M15 13h2"/></svg>',
+  events:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"/></svg>'
+};
+const navItems=[["home","首頁"],["tasks","待辦"],["timetable","課表"],["events","行程"],["calendar","月曆"],["settings","設定"]];
+const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
 
-function parseLocalDate(iso) {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  const dt = new Date(y, m - 1, d);
-  return isNaN(dt.getTime()) ? null : dt;
-}
-
-function todayLocal() {
-  return toLocalISO(new Date());
-}
-
-function diffDays(a, b) {
-  const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-  const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-  return Math.round((utcB - utcA) / 86400000);
-}
-
-function dateText(iso) {
-  const dt = parseLocalDate(iso);
-  if (!dt) return "";
-  return dt.toLocaleDateString("zh-TW", { month: "long", day: "numeric", weekday: "short" });
-}
-
-function toast(msg) {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = msg;
+let toastTimer=null;
+function toast(s){
+  const el=$("toast");
+  if(!el)return;
+  el.textContent=s;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+function esc(s=""){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function dateText(d){
+  if(!d)return "";
+  return new Date(d+"T00:00:00").toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"short"});
 }
 
-// =========================================
-// 3. Data Normalization, Cache & Fast Sync
-// =========================================
-function inferTaskType(t) {
-  const raw = (t && (t.type || "")) || "";
-  if (TASK_TYPES.includes(raw)) return raw;
-  const hint = `${(t && t.category) || ""} ${(t && t.title) || ""}`;
-  if (/考試|期中|期末|小考|測驗|exam|quiz/i.test(hint)) return "考試";
-  if (/報告|發表|簡報|專題|report|presentation/i.test(hint)) return "報告";
-  return "作業";
+function readLocalCache(uid){
+  try{
+    const raw=localStorage.getItem("moonlight_cache_"+uid);
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function writeLocalCache(uid,payload){
+  try{
+    localStorage.setItem("moonlight_cache_"+uid,JSON.stringify(payload));
+  }catch(_){}
+}
+function isLocalDirty(uid){
+  try{ return localStorage.getItem("moonlight_dirty_"+uid)==="1"; }catch(_){ return false; }
+}
+function setLocalDirty(uid,dirty){
+  try{
+    if(dirty)localStorage.setItem("moonlight_dirty_"+uid,"1");
+    else localStorage.removeItem("moonlight_dirty_"+uid);
+  }catch(_){}
 }
 
-function normalizeRemote(raw) {
-  const src = raw && typeof raw === "object" ? raw : {};
-  const toArray = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []);
-  const sem = src.semester || {};
-  const tasks = toArray(src.tasks).map(t => ({
-    ...t,
-    id: t.id || genId("task"),
-    type: inferTaskType(t),
-    done: Boolean(t.done)
-  }));
-  const classes = toArray(src.classes).map(c => ({
-    ...c,
-    id: c.id || genId("cls"),
-    day: Number.isInteger(Number(c.day)) ? Number(c.day) : 0,
-    week: Number.isInteger(Number(c.week)) && Number(c.week) >= 1 ? Number(c.week) : null
-  }));
-  const events = toArray(src.events).map(e => ({
-    ...e,
-    id: e.id || genId("evt")
-  }));
-
-  let updatedAt = 0;
-  if (typeof src.updatedAt === "number") updatedAt = src.updatedAt;
-  else if (src.updatedAt && typeof src.updatedAt.toMillis === "function") updatedAt = src.updatedAt.toMillis();
-
-  return {
-    tasks,
-    classes,
-    events,
-    semester: {
-      start: typeof sem.start === "string" ? sem.start : "",
-      end: typeof sem.end === "string" ? sem.end : "",
-      clearedForEnd: typeof sem.clearedForEnd === "string" ? sem.clearedForEnd : ""
-    },
-    profile: {
-      nickname: (src.profile && typeof src.profile.nickname === "string") ? src.profile.nickname : "",
-      avatar: (src.profile && typeof src.profile.avatar === "string") ? src.profile.avatar : ""
-    },
-    settings: {
-      ...defaultData.settings,
-      ...(src.settings || {}),
-      custom: (src.settings && src.settings.custom) ? { ...src.settings.custom } : null
-    },
-    updatedAt
-  };
-}
-
-function cacheKey(uid) { return `moonlight_cache_${uid}`; }
-function dirtyKey(uid) { return `moonlight_dirty_${uid}`; }
-function backendKey(uid) { return `moonlight_backend_${uid}`; }
-const LAST_USER_KEY = "moonlight_last_user";
-
-function readLastUser() {
-  try {
-    const str = localStorage.getItem(LAST_USER_KEY);
-    const obj = str ? JSON.parse(str) : null;
-    return (obj && typeof obj.uid === "string" && obj.uid) ? obj : null;
-  } catch (_) { return null; }
-}
-
-function writeLastUser(user) {
-  try {
-    if (user && user.uid) {
-      localStorage.setItem(LAST_USER_KEY, JSON.stringify({ uid: user.uid, email: user.email || "" }));
-    }
-  } catch (_) {}
-}
-
-function clearLastUser() {
-  try { localStorage.removeItem(LAST_USER_KEY); } catch (_) {}
-}
-
-function readLocalCache(uid) {
-  try {
-    const raw = localStorage.getItem(cacheKey(uid));
-    return raw ? JSON.parse(raw) : null;
-  } catch (_) { return null; }
-}
-
-function writeLocalCache(uid, obj) {
-  try { localStorage.setItem(cacheKey(uid), JSON.stringify(obj)); } catch (_) {}
-}
-
-function isLocalDirty(uid) {
-  try { return localStorage.getItem(dirtyKey(uid)) === "1"; } catch (_) { return false; }
-}
-
-function setLocalDirty(uid, flag) {
-  try {
-    if (flag) localStorage.setItem(dirtyKey(uid), "1");
-    else localStorage.removeItem(dirtyKey(uid));
-  } catch (_) {}
-}
-
-function readPreferredBackend(uid) {
-  try {
-    const b = localStorage.getItem(backendKey(uid));
-    return (b === "rtdb" || b === "firestore") ? b : "";
-  } catch (_) { return ""; }
-}
-
-function savePreferredBackend(uid, backend) {
-  try { localStorage.setItem(backendKey(uid), backend); } catch (_) {}
-}
-
-function showSyncError(err) {
-  const code = String((err && err.code) || "");
-  let msg = "請檢查網路連線與 Firebase 資料庫設定。";
-  if (code === "PERMISSION_DENIED" || code === "permission-denied") {
-    msg = `資料庫權限不足 (${code})：請至 Firebase 後台「規則」頁籤確認已允許本人帳號讀寫並按發布。`;
-  } else if (code === "unavailable" || code === "not-found" || code === "failed-precondition") {
-    msg = `無法連線至雲端資料庫 (${code})：目前資料已暫存於本機，請檢查網路或確認資料庫已建立。`;
-  } else if (err && err.message) {
-    msg = `${err.message}`;
-  }
-  const textEl = $("syncBannerText");
-  if (textEl) textEl.textContent = msg;
-  const banner = $("syncBanner");
-  if (banner) banner.classList.add("show");
-}
-
-function hideSyncError() {
-  const banner = $("syncBanner");
-  if (banner) banner.classList.remove("show");
-}
-
-async function writeToCloud(uid, fullSnapshot, partialPatch) {
-  const cleanFull = JSON.parse(JSON.stringify(fullSnapshot));
-  const cleanPatch = partialPatch ? JSON.parse(JSON.stringify(partialPatch)) : null;
-  const withTimeout = (p, ms) => Promise.race([
-    p, new Promise((_, rej) => setTimeout(() => rej({ code: "unavailable", message: "雲端寫入逾時，資料已暫存於本機。" }), ms))
-  ]);
-
-  const writeBackend = async (name, allowPartial) => {
-    if (name === "rtdb") {
-      const ref = rtdb.ref(`users/${uid}/planner/main`);
-      if (allowPartial && cleanPatch) {
-        await withTimeout(ref.update(cleanPatch), 5000);
-      } else {
-        await withTimeout(ref.set(cleanFull), 5000);
-      }
-      return "rtdb";
-    }
-    const fsDb = await getFirestoreDb();
-    const docRef = fsDb.collection("users").doc(uid).collection("planner").doc("main");
-    if (allowPartial && cleanPatch) {
-      try {
-        await withTimeout(docRef.update({
-          ...cleanPatch,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }), 5000);
-      } catch (updErr) {
-        if (updErr && updErr.code === "not-found") {
-          await withTimeout(docRef.set({
-            ...cleanFull,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }), 5000);
-        } else {
-          throw updErr;
-        }
-      }
-    } else {
-      await withTimeout(docRef.set({
-        ...cleanFull,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }), 5000);
-    }
-    return "firestore";
-  };
-
-  const first = storageBackend === "firestore" ? "firestore" : "rtdb";
-  const second = first === "rtdb" ? "firestore" : "rtdb";
-
-  try {
-    const used = await writeBackend(first, cloudHasFullDoc && Boolean(cleanPatch));
-    cloudHasFullDoc = true;
-    savePreferredBackend(uid, used);
-    return used;
-  } catch (firstErr) {
-    try {
-      const used = await writeBackend(second, false);
-      storageBackend = used;
-      cloudHasFullDoc = true;
-      savePreferredBackend(uid, used);
-      return used;
-    } catch (_) {
-      throw firstErr;
-    }
+function updateSyncStatusLabel(msg){
+  const el=$("syncStatus");
+  if(!el)return;
+  if(msg){ el.textContent=msg; return; }
+  if(!cloudReady){
+    el.textContent="目前暫存於本機，連線成功後會自動同步至帳號。";
+  }else if(storageBackend==="rtdb"){
+    el.textContent="已連線並同步至 Firebase Realtime Database。";
+  }else{
+    el.textContent="已連線並同步至 Cloud Firestore。";
   }
 }
 
-function recordDirtyScope(scope) {
-  if (!scope) {
-    dirtyScopes.clear();
-    dirtyScopes.add("*");
-    return;
+function showSyncError(e,backend="firestore"){
+  cloudReady=false;
+  updateSyncStatusLabel("雲端尚未連線（資料已先保存在本機）。");
+  const box=$("syncAlert"), detail=$("syncAlertDetail");
+  if(!box||!detail)return;
+  const code=String(e?.code||"unknown");
+  let hint="";
+  if(code.includes("PERMISSION_DENIED")||code.includes("permission-denied")){
+    hint='權限被拒：請至 Firebase 後台「Realtime Database → 規則」或「Firestore Database → 規則」貼上對應讀寫規則並按下發布。';
+  }else if(code==="unavailable"||code==="failed-precondition"||code==="not-found"){
+    hint="無法連線至雲端資料庫：請確認網路連線，或檢查 Firebase 後台的資料庫是否已建立並發布規則。";
+  }else{
+    hint=`錯誤代碼：${code}（${e?.message||"請檢查網路與 Firebase 設定"}）`;
   }
-  if (dirtyScopes.has("*")) return;
-  if (Array.isArray(scope)) scope.forEach(s => dirtyScopes.add(s));
-  else dirtyScopes.add(scope);
+  detail.textContent=hint;
+  box.classList.add("show");
+}
+function hideSyncError(){
+  const box=$("syncAlert");
+  if(box)box.classList.remove("show");
+  updateSyncStatusLabel();
 }
 
-function saveData(delayMs = 0, scope = null) {
-  const uid = (currentUser && currentUser.uid) || optimisticUid;
-  if (!uid) return;
-  data.updatedAt = Date.now();
-  localVersion++;
-  recordDirtyScope(scope);
-  const snapshot = JSON.parse(JSON.stringify(data));
+function updateHeaderDate(){
+  const el=$("headerTodayDate");
+  if(!el)return;
+  const now=new Date();
+  el.textContent=`${now.getMonth()+1}/${now.getDate()}`;
+}
 
-  writeLocalCache(uid, snapshot);
-  setLocalDirty(uid, true);
-
-  if (!currentUser) return;
-
-  const flushCloudWrite = () => {
-    saveDebounceTimer = null;
-    if (!currentUser || currentUser.uid !== uid) return;
-    const myVersion = localVersion;
-    const latestSnapshot = JSON.parse(JSON.stringify(data));
-    const scopesToWrite = new Set(dirtyScopes);
-    dirtyScopes.clear();
-
-    let partialPatch = null;
-    if (cloudHasFullDoc && scopesToWrite.size > 0 && !scopesToWrite.has("*")) {
-      partialPatch = { updatedAt: latestSnapshot.updatedAt };
-      scopesToWrite.forEach(k => {
-        if (Object.prototype.hasOwnProperty.call(latestSnapshot, k)) {
-          partialPatch[k] = latestSnapshot[k];
-        }
-      });
-    }
-
-    pendingWrites++;
-
-    writeToCloud(uid, latestSnapshot, partialPatch)
-      .then(() => {
-        if (!currentUser || currentUser.uid !== uid) return;
-        pendingWrites = Math.max(0, pendingWrites - 1);
-        if (myVersion >= localVersion) setLocalDirty(uid, false);
-        cloudReady = true;
-        hideSyncError();
-      })
-      .catch(err => {
-        if (!currentUser || currentUser.uid !== uid) return;
-        scopesToWrite.forEach(k => recordDirtyScope(k));
-        pendingWrites = Math.max(0, pendingWrites - 1);
-        console.error("saveData failed:", err);
-        showSyncError(err);
-      });
-  };
-
-  if (delayMs > 0) {
-    clearTimeout(saveDebounceTimer);
-    saveDebounceTimer = setTimeout(flushCloudWrite, delayMs);
-  } else {
-    clearTimeout(saveDebounceTimer);
-    flushCloudWrite();
+function renderAvatarBtn(){
+  const btn=$("accountBtn");
+  if(!btn)return;
+  const av=data?.profile?.avatar;
+  if(av){
+    btn.innerHTML=`<img src="${av}" alt="個人頭像">`;
+  }else{
+    btn.textContent="✦";
   }
 }
 
-function handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writeFn) {
-  storageBackend = backend;
-  savePreferredBackend(uid, backend);
-  cloudReady = true;
-  if (exists) cloudHasFullDoc = true;
-  hideSyncError();
-
-  const hasUnsyncedLocal = (localVersion > startLocalVer) || isLocalDirty(uid);
-  if (hasUnsyncedLocal) {
-    const snapshot = JSON.parse(JSON.stringify(data));
-    snapshot.updatedAt = Date.now();
-    writeLocalCache(uid, snapshot);
-    pendingWrites++;
-    writeFn(snapshot)
-      .then(() => {
-        pendingWrites = Math.max(0, pendingWrites - 1);
-        cloudHasFullDoc = true;
-        dirtyScopes.clear();
-        setLocalDirty(uid, false);
-      })
-      .catch(err => {
-        pendingWrites = Math.max(0, pendingWrites - 1);
-        showSyncError(err);
-      });
-  } else if (exists) {
-    data = normalizeRemote(rawVal);
-    ensureLegacyClassesTagged(false);
-    const cleared = checkSemesterExpiry(true);
-    if (!cleared) writeLocalCache(uid, data);
-  } else {
-    data = cloneDefault();
-    writeLocalCache(uid, data);
-    writeFn({ ...data, updatedAt: Date.now() })
-      .then(() => { cloudHasFullDoc = true; })
-      .catch(err => console.warn("Init write warn:", err));
+function resetPendingAvatar(){
+  avatarSelectSeq++;
+  pendingAvatarDataUrl=null;
+  avatarProcessingPromise=null;
+  const input=$("avatarFile");
+  if(input)input.value="";
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent="尚未選擇檔案";
+    nameEl.classList.remove("selected");
+    nameEl.removeAttribute("title");
   }
+}
 
-  syncSelectedWeekToCurrent(false);
+function renderSettings(){
+  const s=data.settings||defaultData.settings;
+  const themeHost=$("themeChoices");
+  if(themeHost){
+    themeHost.innerHTML=Object.entries(themes).map(([id,t])=>
+      `<button class="choice-pill ${s.theme===id?"active":""}" type="button" onclick="setSetting('theme','${id}')">
+        <span class="theme-dot" style="background:linear-gradient(135deg,${t.surface} 48%,${t.accent} 52%)"></span>
+        <span>${t.name}</span>
+      </button>`
+    ).join("");
+  }
+  const layoutHost=$("layoutChoices");
+  if(layoutHost){
+    layoutHost.innerHTML=layoutDefs.map(([id,title,desc])=>
+      `<button class="layout-option ${s.layout===id?"active":""}" type="button" onclick="setSetting('layout','${id}')">
+        <strong>${title}</strong>
+        <span>${desc}</span>
+      </button>`
+    ).join("");
+  }
+  const motionEl=$("motionSelect");
+  if(motionEl)motionEl.value=String(s.motion??260);
+
+  const base=themes[s.theme]||themes.cream, c=s.custom||{};
+  if($("customBg"))$("customBg").value=c.bg||base.bg;
+  if($("customSurface"))$("customSurface").value=c.surface||base.surface;
+  if($("customText"))$("customText").value=c.text||base.text;
+  if($("customAccent"))$("customAccent").value=c.accent||base.accent;
+  updateSyncStatusLabel();
+}
+
+function applySettings(skipRenderSettings=false){
+  const s=data.settings||defaultData.settings;
+  const base=themes[s.theme]||themes.cream;
+  const c=s.custom||{};
+  const root=document.documentElement;
+  const map={bg:"--bg",surface:"--surface",surface2:"--surface2",text:"--text",muted:"--muted",accent:"--accent",accentText:"--accentText",line:"--line"};
+  Object.entries({...base,...c}).forEach(([k,v])=>{if(map[k])root.style.setProperty(map[k],v)});
+  root.style.setProperty("--motion",(s.motion??260)+"ms");
+  document.body.classList.remove("layout-minimal","layout-editorial","layout-glass");
+  document.body.classList.add("layout-"+(s.layout||"minimal"));
+  renderNav();
+  if(!skipRenderSettings)renderSettings();
+}
+
+function setSetting(k,v){
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings[k]=v;
+  if(k==="theme")data.settings.custom=null;
   applySettings();
-  renderAll();
+  saveData(true);
 }
 
-function attachFastSync(user, sessionId, startLocalVer, preferredBackend) {
-  const uid = user.uid;
-  let winner = null;
-  let startedRtdb = false;
-  let startedFs = false;
-  let offRtdb = null;
-  let offFs = null;
-  let altTimer = null;
-  let emptyHoldTimer = null;
-  let emptyCandidate = null;
-  let restAbort = null;
-  let lastErr = null;
-  let failCount = 0;
-  const bothStartedAtOnce = !preferredBackend;
-
-  const abortRest = () => {
-    if (restAbort) {
-      try { restAbort.abort(); } catch (_) {}
-      restAbort = null;
-    }
-  };
-
-  const cleanupLoser = chosen => {
-    clearTimeout(altTimer);
-    clearTimeout(emptyHoldTimer);
-    abortRest();
-    if (chosen === "rtdb" && offFs) { offFs(); offFs = null; }
-    if (chosen === "firestore" && offRtdb) { offRtdb(); offRtdb = null; }
-  };
-
-  const lockWinner = (backend, exists, rawVal, writeFn) => {
-    if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    winner = backend;
-    cleanupLoser(backend);
-    handleInitialSnapshot(uid, backend, exists, rawVal, startLocalVer, writeFn);
-  };
-
-  const handleCandidate = (backend, exists, rawVal, writeFn) => {
-    if (winner) return;
-    if (bothStartedAtOnce && !exists) {
-      if (!emptyCandidate) {
-        emptyCandidate = { backend, rawVal, writeFn };
-        emptyHoldTimer = setTimeout(() => {
-          lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
-        }, 350);
-        return;
-      }
-      lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
-      return;
-    }
-    lockWinner(backend, exists, rawVal, writeFn);
-  };
-
-  const handleErr = (backend, err) => {
-    if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-    if (winner) {
-      if (winner === backend) showSyncError(err);
-      return;
-    }
-    lastErr = err;
-    failCount++;
-    if (emptyCandidate && failCount >= 2) {
-      lockWinner(emptyCandidate.backend, false, emptyCandidate.rawVal, emptyCandidate.writeFn);
-      return;
-    }
-    if (!startedRtdb) startBackend("rtdb");
-    else if (!startedFs) startBackend("firestore");
-    else if (failCount >= 2) showSyncError(lastErr || err);
-  };
-
-  const tryRtdbRestFastRead = writeFn => {
-    if (typeof fetch !== "function" || !firebaseConfig.databaseURL) return;
-    restAbort = typeof AbortController === "function" ? new AbortController() : null;
-    const signal = restAbort ? restAbort.signal : undefined;
-    user.getIdToken(false)
-      .then(token => {
-        if (!token || winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return null;
-        const url = `${firebaseConfig.databaseURL}/users/${encodeURIComponent(uid)}/planner/main.json?auth=${encodeURIComponent(token)}`;
-        return fetch(url, { cache: "no-store", signal });
-      })
-      .then(res => {
-        if (!res || !res.ok || winner || sessionId !== syncSessionId) return null;
-        return res.json();
-      })
-      .then(rawVal => {
-        if (rawVal === null || rawVal === undefined || winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-        handleCandidate("rtdb", true, rawVal, writeFn);
-      })
-      .catch(() => {});
-  };
-
-  const startBackend = backend => {
-    if (backend === "rtdb") {
-      if (startedRtdb) return;
-      startedRtdb = true;
-      const ref = rtdb.ref(`users/${uid}/planner/main`);
-      const writeFn = p => ref.set(JSON.parse(JSON.stringify(p)));
-      const onVal = snap => {
-        if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-        if (!winner) {
-          handleCandidate("rtdb", snap.exists(), snap.val(), writeFn);
-          return;
-        }
-        if (winner !== "rtdb" || !snap.exists() || pendingWrites > 0 || isLocalDirty(uid)) return;
-        cloudHasFullDoc = true;
-        const remote = normalizeRemote(snap.val());
-        if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
-        data = remote;
-        ensureLegacyClassesTagged(false);
-        const cleared = checkSemesterExpiry(true);
-        if (!cleared) writeLocalCache(uid, data);
-        cloudReady = true;
-        hideSyncError();
-        applySettings();
-        renderAll();
-      };
-      const onErr = err => handleErr("rtdb", err);
-      offRtdb = () => { try { ref.off("value", onVal); } catch (_) {} };
-      ref.on("value", onVal, onErr);
-      tryRtdbRestFastRead(writeFn);
-    } else {
-      if (startedFs) return;
-      startedFs = true;
-      getFirestoreDb()
-        .then(fsDb => {
-          if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-          const docRef = fsDb.collection("users").doc(uid).collection("planner").doc("main");
-          const writeFn = p => docRef.set({
-            ...JSON.parse(JSON.stringify(p)),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          const unsub = docRef.onSnapshot(s => {
-            if (sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-            if (!winner) {
-              handleCandidate("firestore", s.exists, s.data(), writeFn);
-              return;
-            }
-            if (winner !== "firestore" || !s.exists || (s.metadata && s.metadata.hasPendingWrites)) return;
-            if (pendingWrites > 0 || isLocalDirty(uid)) return;
-            cloudHasFullDoc = true;
-            const remote = normalizeRemote(s.data());
-            if (remote.updatedAt && data.updatedAt && remote.updatedAt <= data.updatedAt) return;
-            data = remote;
-            ensureLegacyClassesTagged(false);
-            const cleared = checkSemesterExpiry(true);
-            if (!cleared) writeLocalCache(uid, data);
-            cloudReady = true;
-            hideSyncError();
-            applySettings();
-            renderAll();
-          }, err => handleErr("firestore", err));
-          offFs = unsub;
-        })
-        .catch(err => handleErr("firestore", err));
-    }
-  };
-
-  if (preferredBackend === "rtdb" || preferredBackend === "firestore") {
-    startBackend(preferredBackend);
-    altTimer = setTimeout(() => {
-      if (winner || sessionId !== syncSessionId || !currentUser || currentUser.uid !== uid) return;
-      startBackend(preferredBackend === "rtdb" ? "firestore" : "rtdb");
-    }, 1200);
-  } else {
-    startBackend("rtdb");
-    startBackend("firestore");
-  }
-
-  unsubscribe = () => {
-    clearTimeout(altTimer);
-    clearTimeout(emptyHoldTimer);
-    abortRest();
-    if (offRtdb) { offRtdb(); offRtdb = null; }
-    if (offFs) { offFs(); offFs = null; }
-  };
-}
-
-function startSync(user) {
-  if (typeof unsubscribe === "function") { unsubscribe(); unsubscribe = null; }
-  const sessionId = ++syncSessionId;
-  currentUser = user;
-  optimisticUid = null;
-  optimisticEmail = "";
-  cloudReady = false;
-  cloudHasFullDoc = false;
-  const uid = user.uid;
-  writeLastUser(user);
-
-  try { rtdb.goOnline(); } catch (_) {}
-
-  if (bootedUid !== uid) {
-    const cached = readLocalCache(uid);
-    if (cached) {
-      data = normalizeRemote(cached);
-      ensureLegacyClassesTagged(false);
-      checkSemesterExpiry(false);
-    } else {
-      data = cloneDefault();
-    }
-    bootedUid = uid;
-    syncSelectedWeekToCurrent(true);
-    applySettings();
-    renderAll();
-  }
-
-  const startLocalVer = localVersion;
-  const remembered = readPreferredBackend(uid);
-  if (remembered) storageBackend = remembered;
-  attachFastSync(user, sessionId, startLocalVer, remembered);
-}
-
-// =========================================
-// 4. Semester Metrics & Independent Weeks
-// =========================================
-function getSemesterMetrics() {
-  const sem = data.semester || {};
-  const start = parseLocalDate(sem.start);
-  const end = parseLocalDate(sem.end);
-  const todayD = new Date();
-  todayD.setHours(0, 0, 0, 0);
-  const maxClassWeek = Math.max(0, ...(data.classes || []).map(c => Number(c.week) || 0));
-
-  if (start && end && end >= start) {
-    const totalDays = diffDays(start, end) + 1;
-    const semesterWeeks = Math.max(1, Math.floor((totalDays - 1) / 7) + 1);
-    const daysFromStart = diffDays(start, todayD);
-    const daysToEnd = diffDays(todayD, end);
-
-    let status = "active";
-    let currentWeek = 1;
-    let progress = 0;
-
-    if (daysFromStart < 0) {
-      status = "upcoming";
-      currentWeek = 1;
-      progress = 0;
-    } else if (daysToEnd < 0) {
-      status = "ended";
-      currentWeek = semesterWeeks;
-      progress = 100;
-    } else {
-      currentWeek = Math.min(semesterWeeks, Math.floor(daysFromStart / 7) + 1);
-      progress = Math.round(((daysFromStart + 1) / totalDays) * 100);
-    }
-
-    return {
-      configured: true,
-      start, end,
-      startIso: sem.start,
-      endIso: sem.end,
-      semesterWeeks,
-      totalWeeks: Math.max(semesterWeeks, maxClassWeek),
-      currentWeek,
-      daysUntilStart: Math.abs(Math.min(0, daysFromStart)),
-      daysRemaining: Math.max(0, daysToEnd),
-      progress: Math.min(100, Math.max(0, progress)),
-      status
-    };
-  }
-
-  return {
-    configured: false,
-    start: null, end: null,
-    startIso: "", endIso: "",
-    semesterWeeks: 18,
-    totalWeeks: Math.max(18, maxClassWeek),
-    currentWeek: 1,
-    daysUntilStart: 0,
-    daysRemaining: 0,
-    progress: 0,
-    status: "unset"
-  };
-}
-
-function getWeekOfDate(iso) {
-  const m = getSemesterMetrics();
-  if (!m.configured) return null;
-  const d = parseLocalDate(iso);
-  if (!d) return null;
-  const diff = diffDays(m.start, d);
-  if (diff < 0 || d > m.end) return null;
-  return Math.floor(diff / 7) + 1;
-}
-
-function formatWeekDateRange(metrics, weekNum) {
-  if (!metrics.configured || !metrics.start || !metrics.end) return "";
-  const wStart = new Date(metrics.start.getTime());
-  wStart.setDate(wStart.getDate() + (weekNum - 1) * 7);
-  const wEnd = new Date(wStart.getTime());
-  wEnd.setDate(wEnd.getDate() + 6);
-  const clamped = wEnd > metrics.end ? metrics.end : wEnd;
-  const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
-  return `${fmt(wStart)} – ${fmt(clamped)}`;
-}
-
-function getClassWeek(c, fallbackWeek) {
-  const w = Number(c && c.week);
-  return Number.isInteger(w) && w >= 1 ? w : fallbackWeek;
-}
-
-function ensureLegacyClassesTagged(shouldPersist = false) {
-  const list = data.classes || [];
-  if (!list.length) return;
-  const metrics = getSemesterMetrics();
-  let changed = false;
-  list.forEach(c => {
-    const w = Number(c.week);
-    if (!Number.isInteger(w) || w < 1) {
-      c.week = metrics.currentWeek;
-      changed = true;
-    }
-  });
-  if (changed && shouldPersist) saveData(0, "classes");
-}
-
-function syncSelectedWeekToCurrent(force = false) {
-  const metrics = getSemesterMetrics();
-  if (force || !Number.isInteger(selectedWeek) || selectedWeek < 1) {
-    selectedWeek = metrics.currentWeek;
-  } else if (selectedWeek > metrics.totalWeeks) {
-    selectedWeek = metrics.totalWeeks;
-  }
-}
-
-function checkSemesterExpiry(allowSave = true) {
-  const metrics = getSemesterMetrics();
-  if (!metrics.configured || metrics.status !== "ended") return false;
-  if (data.semester.clearedForEnd === metrics.endIso) return false;
-
-  const hadClasses = (data.classes || []).length > 0;
-  data.classes = [];
-  data.semester.clearedForEnd = metrics.endIso;
-  if (allowSave && (currentUser || optimisticUid)) saveData(0, ["classes", "semester"]);
-  if (hadClasses) toast("學期已結束，系統已自動清空課表課程。");
-  return true;
-}
-
-function setTimetableWeek(week) {
-  const metrics = getSemesterMetrics();
-  selectedWeek = Math.max(1, Math.min(metrics.totalWeeks, Number(week) || metrics.currentWeek));
-  renderClasses();
-}
-
-function changeTimetableWeek(delta) {
-  syncSelectedWeekToCurrent(false);
-  setTimetableWeek(selectedWeek + delta);
-}
-
-function jumpTimetableCurrentWeek() {
-  setTimetableWeek(getSemesterMetrics().currentWeek);
-}
-
-function copyPrevWeekClasses() {
-  syncSelectedWeekToCurrent(false);
-  const week = selectedWeek;
-  if (week <= 1) return;
-  const metrics = getSemesterMetrics();
-  const prev = (data.classes || []).filter(c => getClassWeek(c, metrics.currentWeek) === week - 1);
-  if (!prev.length) {
-    toast(`第 ${week - 1} 週沒有課程可複製`);
-    return;
-  }
-  const clones = prev.map(c => ({ ...c, id: genId("cls"), week }));
-  data.classes = [...(data.classes || []), ...clones];
-  saveData(0, "classes");
-  renderAll();
-  toast(`已複製第 ${week - 1} 週的 ${clones.length} 堂課程至第 ${week} 週`);
-}
-
-// =========================================
-// 5. Countdown & Deadline Formatting
-// =========================================
-function getDeadlineInfo(iso, isDone) {
-  if (isDone) return { text: "已完成", cls: "done-chip", diff: 99999 };
-  const target = parseLocalDate(iso);
-  if (!target) return { text: "無截止日", cls: "", diff: 9999 };
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const diff = diffDays(now, target);
-
-  if (diff < 0) {
-    const abs = Math.abs(diff);
-    const w = Math.floor(abs / 7), d = abs % 7;
-    const label = w > 0 ? (d > 0 ? `已逾期 ${w} 週 ${d} 天` : `已逾期 ${w} 週（${abs} 天）`) : `已逾期 ${abs} 天`;
-    return { text: label, cls: "overdue", diff };
-  }
-  if (diff === 0) return { text: "今天截止", cls: "today", diff };
-  if (diff < 7) {
-    return { text: `剩 ${diff} 天`, cls: diff <= 3 ? "soon" : "", diff };
-  }
-  const w = Math.floor(diff / 7), d = diff % 7;
-  const label = d > 0 ? `剩 ${w} 週 ${d} 天` : `剩 ${w} 週（${diff} 天）`;
-  return { text: label, cls: "", diff };
-}
-
-function typeBadgeClass(type) {
-  if (type === "報告") return "rep";
-  if (type === "考試") return "exam";
-  return "hw";
-}
-
-function sortTasksByDeadline(list) {
-  return [...list].sort((a, b) => {
-    if (a.done !== b.done) return a.done ? 1 : -1;
-    const da = a.date || "9999-12-31";
-    const dbDate = b.date || "9999-12-31";
-    return da.localeCompare(dbDate);
+function renderNav(){
+  const host=$("bottomNav");
+  if(!host)return;
+  host.innerHTML="";
+  navItems.forEach(([id,label])=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="nav-link"+(activePage===id?" active":"");
+    btn.innerHTML=iconSvg[id]||"";
+    btn.setAttribute("aria-label",label);
+    btn.setAttribute("title",label);
+    btn.onclick=()=>showPage(id);
+    host.appendChild(btn);
   });
 }
 
-// =========================================
-// 6. Theme, Profile, Navigation & Views
-// =========================================
-function getDisplayUserName() {
-  const nick = (data.profile && typeof data.profile.nickname === "string") ? data.profile.nickname.trim() : "";
-  if (nick) return nick;
-  const email = (currentUser && currentUser.email) ? currentUser.email : optimisticEmail;
-  return email ? email.split("@")[0] : "";
-}
-
-function updateAccountButton() {
-  const btn = $("accountBtn");
-  if (!btn) return;
-  const name = getDisplayUserName();
-  const avatar = (data.profile && data.profile.avatar) ? data.profile.avatar : "";
-  btn.classList.toggle("no-name", !name);
-  btn.setAttribute("title", name ? `${name}（帳號設定）` : "帳號設定");
-  btn.setAttribute("aria-label", name ? `${name}，帳號設定` : "帳號設定");
-  const avatarHtml = avatar
-    ? `<img src="${esc(avatar)}" alt="${esc(name || "頭像")}">`
-    : (name ? esc(name.slice(0, 1).toUpperCase()) : "✦");
-  btn.innerHTML = `<span class="account-name">${esc(name)}</span><span class="account-avatar">${avatarHtml}</span>`;
-}
-
-function applySettings() {
-  const s = data.settings || defaultData.settings;
-  const base = themes[s.theme] || themes.cream;
-  const custom = s.custom || {};
-  const merged = { ...base, ...custom };
-  const root = document.documentElement;
-  const map = {
-    bg: "--bg", surface: "--surface", surface2: "--surface2",
-    text: "--text", muted: "--muted", accent: "--accent",
-    accentText: "--accentText", line: "--line"
-  };
-  Object.entries(map).forEach(([k, cssVar]) => {
-    if (merged[k]) root.style.setProperty(cssVar, merged[k]);
-  });
-  root.style.setProperty("--motion", `${s.motion ?? 260}ms`);
-
-  document.body.classList.remove("layout-minimal", "layout-editorial", "layout-glass");
-  document.body.classList.add("layout-" + (s.layout || "minimal"));
-
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", merged.bg);
-
-  updateAccountButton();
+function showPage(id){
+  activePage=id;
+  $("mainApp").classList.toggle("home-active",id==="home");
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
   renderNav();
-  renderSettings();
+  if(id==="settings")renderSettings();
+  if(id==="calendar")renderCalendar("fullCalendar",true);
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function renderNav() {
-  const host = $("bottomNav");
-  if (!host) return;
-  host.innerHTML = navItems.map(([id, label]) => `
-    <button type="button" class="nav-link ${activePage === id ? "active" : ""}" aria-label="${label}" title="${label}" onclick="showPage('${id}')">
-      ${iconSvg[id]}
-    </button>
-  `).join("");
-}
-
-function showPage(id) {
-  activePage = id;
-  $("mainApp").classList.toggle("home-active", id === "home");
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${id}`));
-  renderNav();
-  if (id === "settings") renderSettings();
-  if (id === "calendar") renderCalendar("fullCalendar", true);
-  if (id === "timetable") renderClasses();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function updateHeaderDate() {
-  const el = $("headerTodayDate");
-  const now = new Date();
-  if (el) el.textContent = `${now.getMonth() + 1}/${now.getDate()}`;
-}
-
-// 待辦項目列（不顯示備註）
-function taskRow(t) {
-  const type = inferTaskType(t);
-  const due = getDeadlineInfo(t.date, t.done);
-  const wk = getWeekOfDate(t.date);
-  return `
-    <div class="item ${t.done ? "done" : ""}">
-      <input class="check" type="checkbox" ${t.done ? "checked" : ""} aria-label="標記完成" onchange="toggleTask('${esc(t.id)}', this.checked)">
-      <div class="item-main" onclick="editItem('task', '${esc(t.id)}')">
-        <div class="item-title-row">
-          <span class="type-pill ${typeBadgeClass(type)}">${esc(type)}</span>
-          <span class="item-title">${esc(t.title)}</span>
-        </div>
-        <div class="item-meta">
-          <span class="due-chip ${due.cls}">${esc(due.text)}</span>
-          ${t.date ? `<span>${esc(dateText(t.date))}${wk ? `（第 ${wk} 週）` : ""}</span>` : ""}
-          ${t.category ? `<span>· ${esc(t.category)}</span>` : ""}
-        </div>
-      </div>
-      <button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('task', '${esc(t.id)}')">···</button>
-    </div>
-  `;
-}
-
-// 首頁（已還原原始內容與外觀）
-function renderHome() {
+function renderHome(){
   updateHeaderDate();
-  const todayStr = todayLocal();
-  const now = new Date();
-  const metrics = getSemesterMetrics();
-  const todayIdx = (now.getDay() + 6) % 7;
+  const t=today();
+  const tasks=data.tasks||[];
+  const classes=(data.classes||[]).filter(c=>Number(c.day)===((new Date().getDay()+6)%7));
+  const events=(data.events||[]).filter(e=>e.date===t);
 
-  $("todayLabel").textContent = now.toLocaleDateString("zh-TW", {
-    year: "numeric", month: "long", day: "numeric", weekday: "long"
-  });
-  $("todayDate").textContent = dateText(todayStr);
+  $("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  $("todayDate").textContent=dateText(t);
+  $("taskCount").textContent=tasks.filter(x=>!x.done).length;
+  $("classCount").textContent=classes.length;
+  $("eventCount").textContent=events.length;
 
-  const undoneTasks = (data.tasks || []).filter(t => !t.done);
-  const todayClasses = (data.classes || []).filter(c =>
-    Number(c.day) === todayIdx && getClassWeek(c, metrics.currentWeek) === metrics.currentWeek
-  );
-  const todayEvents = (data.events || []).filter(e => e.date === todayStr);
-
-  $("taskCount").textContent = undoneTasks.length;
-  $("classCount").textContent = todayClasses.length;
-  $("eventCount").textContent = todayEvents.length;
-
-  const upcomingTasks = sortTasksByDeadline(undoneTasks).slice(0, 4);
-  $("homeTasks").innerHTML = upcomingTasks.map(taskRow).join("") ||
-    '<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
-
-  const upcomingEvents = (data.events || [])
-    .filter(e => e.date >= todayStr)
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""))
-    .slice(0, 4);
-  $("homeEvents").innerHTML = upcomingEvents.map(e => `
+  $("homeTasks").innerHTML=tasks.filter(x=>!x.done).slice(0,4).map(taskRow).join("")||'<div class="empty">今天沒有待辦事項，享受一點留白吧。</div>';
+  $("homeEvents").innerHTML=(data.events||[]).filter(e=>e.date>=t).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,4).map(e=>`
     <div class="item">
-      <div class="item-main">
+      <div class="item-main" onclick="editItem('event','${e.id}')">
         <div class="item-title">${esc(e.title)}</div>
-        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time || "")}</div>
+        <div class="item-meta">${dateText(e.date)} ${esc(e.time||"")}</div>
       </div>
+      <button class="icon-btn" type="button" onclick="editItem('event','${e.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">目前沒有近期行程。</div>';
+  renderCalendar("homeCalendar",false);
+}
+
+function taskRow(t){
+  return `<div class="item ${t.done?"done":""}">
+    <input class="check" type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
+    <div class="item-main" onclick="editItem('task','${t.id}')">
+      <div class="item-title">${esc(t.title)}</div>
+      <div class="item-meta">${dateText(t.date)} ${esc(t.category||"")}</div>
     </div>
-  `).join("") || '<div class="empty">目前沒有近期行程。</div>';
-
-  renderCalendar("homeCalendar", false);
+    <button class="icon-btn" type="button" onclick="editItem('task','${t.id}')" aria-label="編輯">···</button>
+  </div>`;
 }
 
-// 待辦列表（已完成事項不計入數量）
-function renderTasks() {
-  if (!TASK_TYPES.includes(taskFilter)) taskFilter = "作業";
-  const counts = { "作業": 0, "報告": 0, "考試": 0 };
-  (data.tasks || []).forEach(t => {
-    if (t.done) return;
-    const type = inferTaskType(t);
-    counts[type] = (counts[type] || 0) + 1;
-  });
-
-  const tabsHost = $("taskFilterTabs");
-  if (tabsHost) {
-    tabsHost.innerHTML = TASK_TYPES.map(type => `
-      <button type="button" class="tab ${taskFilter === type ? "active" : ""}" role="tab" aria-selected="${taskFilter === type}" data-tasktype="${type}">
-        ${type}<span class="tab-count">${counts[type]}</span>
-      </button>
-    `).join("");
-    tabsHost.querySelectorAll("[data-tasktype]").forEach(btn => {
-      btn.onclick = () => {
-        taskFilter = btn.dataset.tasktype;
-        renderTasks();
-      };
-    });
-  }
-
-  const list = sortTasksByDeadline((data.tasks || []).filter(t => inferTaskType(t) === taskFilter));
-  $("taskList").innerHTML = list.map(taskRow).join("") ||
-    `<div class="empty">目前沒有「${esc(taskFilter)}」事項，點右上角即可新增。</div>`;
+function renderTasks(){
+  const a=(data.tasks||[])
+    .filter(t=>taskFilter==="all"||(taskFilter==="open"&&!t.done)||(taskFilter==="done"&&t.done))
+    .sort((x,y)=>(x.date||"").localeCompare(y.date||""));
+  $("taskList").innerHTML=a.map(taskRow).join("")||'<div class="empty">這裡還沒有事項。</div>';
 }
 
-function toggleTask(id, checked) {
-  const item = (data.tasks || []).find(t => t.id === id);
-  if (!item) return;
-  item.done = checked;
-  saveData(0, "tasks");
-  renderAll();
+function toggleTask(id,v){
+  const x=(data.tasks||[]).find(t=>t.id===id);
+  if(x){x.done=v;saveData(true);renderAll();}
 }
 
-function renderSemesterBanner(metrics) {
-  const host = $("semesterBanner");
-  if (!host) return;
-  if (!metrics.configured) {
-    host.innerHTML = `
-      <div class="semester-banner">
-        <div class="semester-info">
-          <div class="semester-title-row">
-            <span class="semester-week-pill">尚未設定學期</span>
-          </div>
-          <div class="semester-sub">設定第一週與最後一週日期後，課表將自動顯示週次並在學期結束後清空。</div>
-        </div>
-        <button type="button" class="btn secondary smallbtn" onclick="openSemesterModal()">設定學期</button>
-      </div>
-    `;
-    return;
-  }
-
-  const range = `${metrics.startIso.replace(/-/g, "/")} – ${metrics.endIso.replace(/-/g, "/")}`;
-  let pillText = `第 ${metrics.currentWeek} 週 / 共 ${metrics.semesterWeeks} 週`;
-  let pillCls = "semester-week-pill";
-  let subText = `距離學期結束還有 ${metrics.daysRemaining} 天`;
-
-  if (metrics.status === "upcoming") {
-    pillText = `學期尚未開始（共 ${metrics.semesterWeeks} 週）`;
-    subText = `距離第一週開始還有 ${metrics.daysUntilStart} 天`;
-  } else if (metrics.status === "ended") {
-    pillText = `學期已結束`;
-    pillCls += " ended";
-    subText = "課表已自動清空，點擊右側即可設定新學期。";
-  }
-
-  host.innerHTML = `
-    <div class="semester-banner">
-      <div class="semester-info">
-        <div class="semester-title-row">
-          <span class="${pillCls}">${esc(pillText)}</span>
-          <span class="semester-range">${esc(range)}</span>
-        </div>
-        <div class="semester-sub">${esc(subText)}</div>
-        <div class="progress-track"><div class="progress-fill" style="width:${metrics.progress}%"></div></div>
-      </div>
-      <button type="button" class="btn secondary smallbtn" onclick="openSemesterModal()">設定學期</button>
-    </div>
-  `;
-}
-
-function renderWeekSwitcher(metrics, week, weekClassCount, prevWeekCount) {
-  const bar = $("moonWeekSwitcher");
-  if (!bar) return;
-  const isCurrent = metrics.configured && metrics.status === "active" && week === metrics.currentWeek;
-  const rangeText = formatWeekDateRange(metrics, week);
-  const options = Array.from({ length: metrics.totalWeeks }, (_, i) => {
-    const w = i + 1;
-    const tag = (metrics.configured && metrics.status === "active" && w === metrics.currentWeek) ? "（本週）" : "";
-    return `<option value="${w}" ${w === week ? "selected" : ""}>第 ${w} 週${tag}</option>`;
-  }).join("");
-
-  const showCopy = week > 1 && weekClassCount === 0 && prevWeekCount > 0;
-  const showJump = metrics.configured && metrics.status === "active" && week !== metrics.currentWeek;
-
-  bar.innerHTML = `
-    <div class="week-switcher-main">
-      <button type="button" class="week-nav-btn" aria-label="上一週" ${week <= 1 ? "disabled" : ""} onclick="changeTimetableWeek(-1)">‹</button>
-      <div class="week-select-wrap">
-        <select class="week-select" aria-label="選擇週次" onchange="setTimetableWeek(this.value)">${options}</select>
-        <span class="week-meta">
-          ${rangeText ? `<span>${esc(rangeText)}</span>` : ""}
-          ${isCurrent ? '<span class="week-badge">本週</span>' : ""}
-          <span>${weekClassCount} 堂課</span>
-        </span>
-      </div>
-      <button type="button" class="week-nav-btn" aria-label="下一週" ${week >= metrics.totalWeeks ? "disabled" : ""} onclick="changeTimetableWeek(1)">›</button>
-    </div>
-    <div class="week-switcher-actions">
-      ${showCopy ? `<button type="button" class="btn secondary smallbtn" onclick="copyPrevWeekClasses()">複製第 ${week - 1} 週</button>` : ""}
-      ${showJump ? '<button type="button" class="btn secondary smallbtn" onclick="jumpTimetableCurrentWeek()">回到本週</button>' : ""}
-    </div>
-  `;
-}
-
-function renderClasses() {
-  ensureLegacyClassesTagged(false);
-  const metrics = getSemesterMetrics();
-  syncSelectedWeekToCurrent(false);
-  const week = selectedWeek;
-
-  renderSemesterBanner(metrics);
-
-  const allClasses = data.classes || [];
-  const weekClasses = allClasses.filter(c => getClassWeek(c, metrics.currentWeek) === week);
-  const prevWeekCount = week > 1 ? allClasses.filter(c => getClassWeek(c, metrics.currentWeek) === week - 1).length : 0;
-  renderWeekSwitcher(metrics, week, weekClasses.length, prevWeekCount);
-
-  const tabsHost = $("weekdayTabs");
-  if (tabsHost) {
-    tabsHost.innerHTML = DAYS_FULL.map((full, i) => `
-      <button type="button" class="tab weekday-tab ${i === selectedWeekday ? "active" : ""}" role="tab" aria-selected="${i === selectedWeekday}" aria-label="${full}" title="${full}" onclick="selectedWeekday=${i};renderClasses()">
-        <span class="day-short">${DAYS_SHORT[i]}</span>
-        <span class="day-full">${full}</span>
-      </button>
-    `).join("");
-  }
-
-  const dayClasses = weekClasses
-    .filter(c => Number(c.day) === selectedWeekday)
-    .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
-
-  const listHost = $("classList");
-  if (dayClasses.length) {
-    listHost.innerHTML = dayClasses.map(c => `
-      <div class="item">
-        <div class="item-main" onclick="editItem('class', '${esc(c.id)}')">
-          <div class="item-title">${esc(c.title)}</div>
-          <div class="item-meta">第 ${week} 週 · ${esc(c.start || "--:--")} – ${esc(c.end || "--:--")}${c.place ? " · " + esc(c.place) : ""}</div>
-          ${c.note ? `<div class="item-note">${esc(c.note)}</div>` : ""}
-        </div>
-        <button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('class', '${esc(c.id)}')">···</button>
-      </div>
-    `).join("");
-  } else {
-    const copyHint = (week > 1 && weekClasses.length === 0 && prevWeekCount > 0)
-      ? `<div style="margin-top:12px"><button type="button" class="btn secondary smallbtn" onclick="copyPrevWeekClasses()">複製第 ${week - 1} 週全部課程（${prevWeekCount} 堂）</button></div>`
-      : "";
-    listHost.innerHTML = `<div class="empty">第 ${week} 週的 ${DAYS_FULL[selectedWeekday]} 還沒有課程。${copyHint}</div>`;
-  }
-}
-
-function renderEvents() {
-  const list = [...(data.events || [])].sort((a, b) =>
-    a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "")
-  );
-  $("eventList").innerHTML = list.map(e => `
+function renderClasses(){
+  $("weekdayTabs").innerHTML=days.map((d,i)=>`<button class="tab ${i===selectedWeekday?"active":""}" type="button" onclick="selectedWeekday=${i};renderClasses()">${d}</button>`).join("");
+  const a=(data.classes||[]).filter(c=>Number(c.day)===selectedWeekday).sort((x,y)=>(x.start||"").localeCompare(y.start||""));
+  $("classList").innerHTML=a.map(c=>`
     <div class="item">
-      <div class="item-main" onclick="editItem('event', '${esc(e.id)}')">
-        <div class="item-title">${esc(e.title)}</div>
-        <div class="item-meta">${esc(dateText(e.date))} ${esc(e.time || "")}${e.place ? " · " + esc(e.place) : ""}</div>
-        ${e.note ? `<div class="item-note">${esc(e.note)}</div>` : ""}
+      <div class="item-main" onclick="editItem('class','${c.id}')">
+        <div class="item-title">${esc(c.title)}</div>
+        <div class="item-meta">${esc(c.start||"")} – ${esc(c.end||"")}　${esc(c.place||"")}</div>
+        ${c.note?`<div class="item-meta">${esc(c.note)}</div>`:""}
       </div>
-      <button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('event', '${esc(e.id)}')">···</button>
+      <button class="icon-btn" type="button" onclick="editItem('class','${c.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">這一天還沒有課程，按右上角新增。</div>';
+}
+
+function renderEvents(){
+  const a=[...(data.events||[])].sort((x,y)=>(x.date||"").localeCompare(y.date||""));
+  $("eventList").innerHTML=a.map(e=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('event','${e.id}')">
+        <div class="item-title">${esc(e.title)}</div>
+        <div class="item-meta">${dateText(e.date)} ${esc(e.time||"")} ${esc(e.place||"")}</div>
+        ${e.note?`<div class="item-meta">${esc(e.note)}</div>`:""}
+      </div>
+      <button class="icon-btn" type="button" onclick="editItem('event','${e.id}')" aria-label="編輯">···</button>
+    </div>`).join("")||'<div class="empty">還沒有安排任何行程。</div>';
+}
+
+function renderCalendar(target,full){
+  const host=$(target),
+        y=calendarMonth.getFullYear(),
+        m=calendarMonth.getMonth(),
+        first=(new Date(y,m,1).getDay()+6)%7,
+        count=new Date(y,m+1,0).getDate(),
+        evdays=new Set([...(data.events||[]).map(e=>e.date),...(data.tasks||[]).map(t=>t.date)].filter(Boolean));
+  let html=`<div class="calendar-head">
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(-1,'${target}',${full})" aria-label="上個月">‹</button>
+    <strong>${y} 年 ${m+1} 月</strong>
+    <button class="icon-btn bordered" type="button" onclick="changeMonth(1,'${target}',${full})" aria-label="下個月">›</button>
+  </div>
+  <div class="calendar-grid">${["一","二","三","四","五","六","日"].map(x=>`<div class="weekday">${x}</div>`).join("")}`;
+  for(let i=0;i<first;i++)html+='<div class="day muted-day"></div>';
+  for(let d=1;d<=count;d++){
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    html+=`<button class="day ${ds===today()?"today":""} ${ds===selectedDate?"selected":""} ${evdays.has(ds)?"has-event":""}" type="button" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
+  }
+  html+='</div>';
+  host.innerHTML=html;
+  if(full)renderSelectedDay();
+}
+
+function changeMonth(n,target,full){
+  calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+n,1);
+  selectedDate=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,"0")}-01`;
+  renderCalendar(target,full);
+}
+function selectDate(ds,target,full){selectedDate=ds;renderCalendar(target,full)}
+
+function renderSelectedDay(){
+  const tasks=(data.tasks||[]).filter(t=>t.date===selectedDate);
+  const events=(data.events||[]).filter(e=>e.date===selectedDate);
+  const row=(type,item,meta)=>`
+    <div class="item">
+      <div class="item-main" onclick="editItem('${type}','${item.id}')">
+        <div class="item-title">${esc(item.title)}</div>
+        <div class="item-meta">${esc(meta||"")}</div>
+      </div>
+      <button class="icon-btn" type="button" title="編輯" onclick="editItem('${type}','${item.id}')">···</button>
+    </div>`;
+  let html=`<div class="section-head" style="margin-bottom:12px">
+    <h3>${dateText(selectedDate)} · 當日安排</h3>
+    <div class="row">
+      <button class="btn secondary smallbtn" type="button" onclick="openEditor('task','${selectedDate}')">＋ 待辦</button>
+      <button class="btn secondary smallbtn" type="button" onclick="openEditor('event','${selectedDate}')">＋ 行程</button>
     </div>
-  `).join("") || '<div class="empty">還沒有安排任何行程，點右上角新增吧。</div>';
+  </div>`;
+  html+=`<div class="small muted" style="margin:10px 0 4px">待辦事項</div>`+(tasks.map(t=>row("task",t,`${t.done?"已完成":"未完成"} ${t.category||""}`)).join("")||'<div class="empty">沒有待辦事項</div>');
+  html+=`<div class="small muted" style="margin:14px 0 4px">行程</div>`+(events.map(e=>row("event",e,`${e.time||""} ${e.place||""} ${e.note||""}`)).join("")||'<div class="empty">沒有行程</div>');
+  $("selectedDayEvents").innerHTML=html;
 }
 
-// 月曆（已還原原始功能與顯示方式）
-function renderCalendar(target, full) {
-  const host = $(target);
-  if (!host) return;
-  const y = calendarMonth.getFullYear();
-  const m = calendarMonth.getMonth();
-  const first = (new Date(y, m, 1).getDay() + 6) % 7;
-  const count = new Date(y, m + 1, 0).getDate();
-  const todayStr = todayLocal();
-  const evdays = new Set([
-    ...(data.events || []).map(e => e.date),
-    ...(data.tasks || []).map(t => t.date)
-  ]);
-
-  let html = `<div class="calendar-head"><button type="button" class="icon-btn" aria-label="上個月" onclick="changeMonth(-1,'${target}',${full})">‹</button><strong>${y} 年 ${m + 1} 月</strong><button type="button" class="icon-btn" aria-label="下個月" onclick="changeMonth(1,'${target}',${full})">›</button></div><div class="calendar-grid">${["一", "二", "三", "四", "五", "六", "日"].map(x => `<div class="weekday">${x}</div>`).join("")}`;
-  for (let i = 0; i < first; i++) html += '<div class="day muted-day"></div>';
-  for (let d = 1; d <= count; d++) {
-    const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    html += `<button type="button" class="day ${ds === todayStr ? "today" : ""} ${ds === selectedDate ? "selected" : ""} ${evdays.has(ds) ? "has-event" : ""}" onclick="selectDate('${ds}','${target}',${full})">${d}</button>`;
-  }
-  html += "</div>";
-  host.innerHTML = html;
-  if (full) renderSelectedDay();
+function jumpToday(){
+  calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  selectedDate=today();
+  renderCalendar("fullCalendar",true);
 }
 
-function changeMonth(n, target, full) {
-  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + n, 1);
-  selectedDate = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-01`;
-  renderCalendar(target, full);
-}
-
-function selectDate(ds, target, full) {
-  selectedDate = ds;
-  renderCalendar(target, full);
-}
-
-function renderSelectedDay() {
-  const host = $("selectedDayEvents");
-  if (!host) return;
-  const tasks = (data.tasks || []).filter(t => t.date === selectedDate);
-  const events = (data.events || []).filter(e => e.date === selectedDate);
-  const row = (type, item, meta) => `<div class="item"><div class="item-main"><div class="item-title">${esc(item.title)}</div><div class="item-meta">${esc(meta || "")}</div></div><button type="button" class="icon-btn" title="編輯" aria-label="編輯" onclick="editItem('${type}','${esc(item.id)}')">···</button></div>`;
-  let html = `<h3>${esc(dateText(selectedDate))} · 當日安排</h3>`;
-  html += `<div class="small muted" style="margin:12px 0 4px">待辦事項</div>` +
-    (tasks.map(t => row("task", t, `${t.done ? "已完成" : "未完成"} ${t.category || ""}`.trim())).join("") || '<div class="empty">沒有待辦事項</div>');
-  html += `<div class="small muted" style="margin:14px 0 4px">行程</div>` +
-    (events.map(e => row("event", e, `${e.time || ""} ${e.place || ""} ${e.note || ""}`.trim())).join("") || '<div class="empty">沒有行程</div>');
-  html += `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn secondary smallbtn" onclick="openEditor('task','${esc(selectedDate)}')">＋ 新增待辦</button><button type="button" class="btn secondary smallbtn" onclick="openEditor('event','${esc(selectedDate)}')">＋ 新增行程</button></div>`;
-  host.innerHTML = html;
-}
-
-function jumpToday() {
-  const now = new Date();
-  calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  selectedDate = todayLocal();
-  renderCalendar("fullCalendar", true);
-}
-
-// 設定頁（已還原原始樣式與項目）
-function renderSettings() {
-  const s = data.settings || defaultData.settings;
-  const themeHost = $("themeChoices");
-  if (themeHost) {
-    themeHost.innerHTML = [["cream", "奶油米白"], ["blue", "霧感藍灰"], ["pink", "灰粉奶茶"], ["dark", "午夜深色"]]
-      .map(([id, n]) => `<button type="button" class="tab ${s.theme === id ? "active" : ""}" onclick="setSetting('theme','${id}')">${n}</button>`)
-      .join("");
-  }
-  const layoutHost = $("layoutChoices");
-  if (layoutHost) {
-    layoutHost.innerHTML = [["minimal", "簡約卡片式"], ["editorial", "手帳編輯式"], ["glass", "輕玻璃質感"]]
-      .map(([id, n]) => `<button type="button" class="tab ${s.layout === id ? "active" : ""}" onclick="setSetting('layout','${id}')">${n}</button>`)
-      .join("");
-  }
-  const navHost = $("navChoices");
-  if (navHost) {
-    navHost.innerHTML = `<div class="small muted">底部導覽固定顯示，方便隨時切換頁面。</div>`;
-  }
-  const motionEl = $("motionSelect");
-  if (motionEl) motionEl.value = String(s.motion ?? 260);
-  const base = themes[s.theme] || themes.cream;
-  const c = s.custom || {};
-  $("customBg").value = c.bg || base.bg;
-  $("customSurface").value = c.surface || base.surface;
-  $("customText").value = c.text || base.text;
-  $("customAccent").value = c.accent || base.accent;
-}
-
-function setSetting(key, val) {
-  data.settings[key] = val;
-  if (key === "theme") data.settings.custom = null;
-  applySettings();
-  saveData(0, "settings");
-}
-
-function renderAll() {
+function renderAll(){
   renderHome();
   renderTasks();
   renderClasses();
   renderEvents();
-  if (activePage === "calendar") renderCalendar("fullCalendar", true);
+  renderAvatarBtn();
+  if(activePage==="calendar")renderCalendar("fullCalendar",true);
 }
 
-// =========================================
-// 7. Modals & CRUD Editors
-// =========================================
-function closeModal(id) {
-  const el = $(id);
-  if (el) el.classList.remove("open");
-  if (id === "editorModal") resetDeleteBtn();
-  if (id === "semesterModal") resetClearSemBtn();
-  if (id === "accountModal") {
-    pendingAvatar = null;
-    avatarReadyPromise = null;
-    const f = $("avatarFile");
-    if (f) f.value = "";
-    const fn = $("avatarFileName");
-    if (fn) {
-      fn.textContent = "尚未選擇新檔案";
-      fn.title = "";
-      fn.classList.remove("has-file");
-    }
-  }
-}
-
-function resetDeleteBtn() {
+function resetDeleteBtn(){
+  const btn=$("deleteItemBtn");
+  if(!btn)return;
+  btn.textContent="刪除";
+  btn.classList.remove("confirming");
+  delete btn.dataset.confirm;
   clearTimeout(deleteConfirmTimer);
-  const btn = $("deleteItemBtn");
-  if (btn) {
-    btn.textContent = "刪除";
-    btn.classList.remove("confirming");
-    btn.dataset.armed = "0";
-  }
 }
 
-function resetClearSemBtn() {
-  clearTimeout(clearSemConfirmTimer);
-  const btn = $("clearSemesterBtn");
-  if (btn) {
-    btn.textContent = "清除設定";
-    btn.classList.remove("confirming");
-    btn.dataset.armed = "0";
-  }
-}
-
-function buildEditorFields(type, prefillDate) {
-  const metrics = getSemesterMetrics();
-  syncSelectedWeekToCurrent(false);
-
-  if (type === "task") {
-    const defaultType = TASK_TYPES.includes(taskFilter) ? taskFilter : "作業";
-    return `
-      <div class="form-grid">
-        <div class="field">
-          <label for="fTaskType">類型</label>
-          <select id="fTaskType" name="type">
-            ${TASK_TYPES.map(t => `<option value="${t}" ${t === defaultType ? "selected" : ""}>${t}</option>`).join("")}
-          </select>
-        </div>
-        <div class="field">
-          <label for="fTaskDate">截止日期（Deadline）</label>
-          <input id="fTaskDate" name="date" type="date" value="${esc(prefillDate || todayLocal())}">
-        </div>
-      </div>
-      <div class="field">
-        <label for="fTaskTitle">項目名稱</label>
-        <input id="fTaskTitle" name="title" placeholder="例如：微積分第五章習題" required>
-      </div>
-      <div class="field">
-        <label for="fTaskCat">科目／標籤（選填）</label>
-        <input id="fTaskCat" name="category" placeholder="例如：微積分、英文">
-      </div>
-      <div class="field">
-        <label for="fTaskNote">備註（選填，僅於編輯頁檢視）</label>
-        <textarea id="fTaskNote" name="note" placeholder="繳交方式或範圍重點…"></textarea>
-      </div>
-    `;
-  }
-
-  if (type === "event") {
-    return `
-      <div class="field">
-        <label for="fEventTitle">行程名稱</label>
-        <input id="fEventTitle" name="title" placeholder="例如：朋友聚餐" required>
-      </div>
-      <div class="form-grid">
-        <div class="field">
-          <label for="fEventDate">日期</label>
-          <input id="fEventDate" name="date" type="date" value="${esc(prefillDate || todayLocal())}" required>
-        </div>
-        <div class="field">
-          <label for="fEventTime">時間</label>
-          <input id="fEventTime" name="time" type="time">
-        </div>
-      </div>
-      <div class="field">
-        <label for="fEventPlace">地點（選填）</label>
-        <input id="fEventPlace" name="place">
-      </div>
-      <div class="field">
-        <label for="fEventNote">備註（選填）</label>
-        <textarea id="fEventNote" name="note"></textarea>
-      </div>
-    `;
-  }
-
-  const weekOpts = Array.from({ length: metrics.totalWeeks }, (_, i) => {
-    const w = i + 1;
-    const tag = (metrics.configured && metrics.status === "active" && w === metrics.currentWeek) ? "（本週）" : "";
-    return `<option value="${w}" ${w === selectedWeek ? "selected" : ""}>第 ${w} 週${tag}</option>`;
-  }).join("");
-  return `
-    <div class="field">
-      <label for="fClassWeek">所屬週次（各週課程彼此獨立）</label>
-      <select id="fClassWeek" name="week">${weekOpts}</select>
-    </div>
-    <div class="field">
-      <label for="fClassTitle">課程名稱</label>
-      <input id="fClassTitle" name="title" placeholder="例如：資料庫系統" required>
-    </div>
-    <div class="form-grid">
-      <div class="field">
-        <label for="fClassDay">星期</label>
-        <select id="fClassDay" name="day">
-          ${DAYS_FULL.map((d, i) => `<option value="${i}" ${i === selectedWeekday ? "selected" : ""}>${d}</option>`).join("")}
-        </select>
-      </div>
-      <div class="field">
-        <label for="fClassPlace">教室／地點</label>
-        <input id="fClassPlace" name="place" placeholder="例如：EC101">
-      </div>
-      <div class="field">
-        <label for="fClassStart">開始時間</label>
-        <input id="fClassStart" name="start" type="time">
-      </div>
-      <div class="field">
-        <label for="fClassEnd">結束時間</label>
-        <input id="fClassEnd" name="end" type="time">
-      </div>
-    </div>
-    <div class="field">
-      <label for="fClassNote">課程進度／備註（選填）</label>
-      <textarea id="fClassNote" name="note"></textarea>
-    </div>
-  `;
-}
-
-function openEditor(type, date) {
-  editing = { type, id: null };
-  $("editorTitle").textContent = { task: "新增待辦", event: "新增行程", class: "新增課程" }[type];
-  $("editorFields").innerHTML = buildEditorFields(type, date);
-  const delBtn = $("deleteItemBtn");
-  delBtn.style.display = "none";
+function openEditor(type,date){
+  editing={type,id:null};
+  $("editorTitle").textContent=({task:"新增待辦",event:"新增行程",class:"新增課程"})[type];
   resetDeleteBtn();
+  $("deleteItemBtn").style.display="none";
+  let fields="";
+  if(type==="task"){
+    fields=`<div class="field"><label>事項名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}"></div>
+        <div class="field"><label>分類</label><input name="category" placeholder="例如：學校、生活"></div>
+      </div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="event"){
+    fields=`<div class="field"><label>行程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>日期</label><input name="date" type="date" value="${date||today()}" required></div>
+        <div class="field"><label>時間</label><input name="time" type="time"></div>
+      </div>
+      <div class="field"><label>地點</label><input name="place"></div>
+      <div class="field"><label>備註</label><textarea name="note"></textarea></div>`;
+  }else if(type==="class"){
+    fields=`<div class="field"><label>課程名稱</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>星期</label><select name="day">${days.map((d,i)=>`<option value="${i}" ${i===selectedWeekday?"selected":""}>${d}</option>`).join("")}</select></div>
+        <div class="field"><label>教室／地點</label><input name="place"></div>
+        <div class="field"><label>開始時間</label><input name="start" type="time"></div>
+        <div class="field"><label>結束時間</label><input name="end" type="time"></div>
+      </div>
+      <div class="field"><label>課程內容／進度</label><textarea name="note"></textarea></div>`;
+  }
+  $("editorFields").innerHTML=fields;
   $("editorModal").classList.add("open");
 }
 
-function editItem(type, id) {
-  const arr = type === "task" ? data.tasks : type === "class" ? data.classes : data.events;
-  const item = (arr || []).find(x => x.id === id);
-  if (!item) return;
-
-  editing = { type, id };
-  $("editorTitle").textContent = { task: "編輯待辦", event: "編輯行程", class: "編輯課程" }[type];
-  $("editorFields").innerHTML = buildEditorFields(type);
-  const form = $("editorForm");
-  Object.entries(item).forEach(([k, v]) => {
-    const el = form.elements[k];
-    if (el && v !== undefined && v !== null) el.value = String(v);
-  });
-  if (type === "task") {
-    form.elements.type.value = inferTaskType(item);
-  }
-  if (type === "class") {
-    form.elements.week.value = String(getClassWeek(item, getSemesterMetrics().currentWeek));
-  }
-
-  const delBtn = $("deleteItemBtn");
-  resetDeleteBtn();
-  delBtn.style.display = "inline-flex";
-  delBtn.onclick = () => {
-    if (delBtn.dataset.armed !== "1") {
-      delBtn.dataset.armed = "1";
-      delBtn.textContent = "確認刪除？";
+function editItem(type,id){
+  const arr=type==="task"?data.tasks:type==="class"?data.classes:data.events;
+  const item=arr.find(x=>x.id===id);
+  if(!item)return;
+  editing={type,id};
+  openEditor(type);
+  $("editorTitle").textContent="編輯"+({task:"待辦",event:"行程",class:"課程"})[type];
+  const form=$("editorForm");
+  Object.entries(item).forEach(([k,v])=>{const el=form.elements[k];if(el)el.value=v});
+  const delBtn=$("deleteItemBtn");
+  delBtn.style.display="inline-flex";
+  delBtn.onclick=()=>{
+    if(!delBtn.dataset.confirm){
+      delBtn.dataset.confirm="1";
+      delBtn.textContent="確定刪除？";
       delBtn.classList.add("confirming");
       clearTimeout(deleteConfirmTimer);
-      deleteConfirmTimer = setTimeout(resetDeleteBtn, 3800);
+      deleteConfirmTimer=setTimeout(resetDeleteBtn,3200);
       return;
     }
-    const idx = arr.findIndex(x => x.id === id);
-    if (idx >= 0) arr.splice(idx, 1);
+    arr.splice(arr.findIndex(x=>x.id===id),1);
+    resetDeleteBtn();
     closeModal("editorModal");
-    saveData(0, type === "task" ? "tasks" : type === "class" ? "classes" : "events");
+    saveData(true);
     renderAll();
-    toast("已刪除項目");
+    toast("已刪除");
   };
-  $("editorModal").classList.add("open");
 }
 
-function openSemesterModal() {
-  const sem = data.semester || {};
-  const today = todayLocal();
-  const startEl = $("semStartInput");
-  const endEl = $("semEndInput");
-
-  startEl.value = sem.start || today;
-  if (sem.end) {
-    endEl.value = sem.end;
-  } else {
-    const d = parseLocalDate(startEl.value);
-    d.setDate(d.getDate() + 18 * 7 - 1);
-    endEl.value = toLocalISO(d);
-  }
-  syncWeeksFromDates();
-
-  const clearBtn = $("clearSemesterBtn");
-  resetClearSemBtn();
-  clearBtn.style.display = (sem.start && sem.end) ? "inline-flex" : "none";
-  clearBtn.onclick = () => {
-    if (clearBtn.dataset.armed !== "1") {
-      clearBtn.dataset.armed = "1";
-      clearBtn.textContent = "確認清除？";
-      clearBtn.classList.add("confirming");
-      clearTimeout(clearSemConfirmTimer);
-      clearSemConfirmTimer = setTimeout(resetClearSemBtn, 3800);
-      return;
-    }
-    data.semester = { start: "", end: "", clearedForEnd: "" };
-    closeModal("semesterModal");
-    saveData(0, "semester");
-    renderAll();
-    toast("已清除學期設定");
-  };
-
-  $("semesterModal").classList.add("open");
-}
-
-function syncWeeksFromDates() {
-  const s = parseLocalDate($("semStartInput").value);
-  const e = parseLocalDate($("semEndInput").value);
-  if (!s || !e || e < s) {
-    $("semPreviewText").textContent = "請確認結束日期不早於開始日期。";
-    return;
-  }
-  const weeks = Math.max(1, Math.floor(diffDays(s, e) / 7) + 1);
-  $("semWeeksInput").value = weeks;
-  $("semPreviewText").textContent = `共 ${weeks} 週（${$("semStartInput").value.replace(/-/g, "/")} – ${$("semEndInput").value.replace(/-/g, "/")}），學期結束隔日起自動清空課表。`;
-}
-
-function applySemesterPreset(weeks) {
-  const s = parseLocalDate($("semStartInput").value) || new Date();
-  const e = new Date(s.getTime());
-  e.setDate(e.getDate() + weeks * 7 - 1);
-  $("semStartInput").value = toLocalISO(s);
-  $("semEndInput").value = toLocalISO(e);
-  syncWeeksFromDates();
-}
-
-// =========================================
-// 8. Event Bindings
-// =========================================
-$("editorForm").onsubmit = e => {
+$("editorForm").onsubmit=e=>{
   e.preventDefault();
-  if (!editing) return;
-  const formData = Object.fromEntries(new FormData(e.target).entries());
-  const obj = { ...formData, id: editing.id || genId(editing.type) };
-
-  if (editing.type === "task") {
-    obj.type = TASK_TYPES.includes(obj.type) ? obj.type : "作業";
-    obj.done = editing.id ? Boolean((data.tasks.find(t => t.id === editing.id) || {}).done) : false;
-    taskFilter = obj.type;
-  } else if (editing.type === "class") {
-    obj.day = Number(obj.day) || 0;
-    obj.week = Math.max(1, Number(obj.week) || selectedWeek || 1);
-    selectedWeek = obj.week;
-    selectedWeekday = obj.day;
+  if(!editing)return;
+  const obj=Object.fromEntries(new FormData(e.target).entries());
+  obj.id=editing.id||genId();
+  if(editing.type==="task"){
+    obj.done=editing.id?(data.tasks.find(x=>x.id===editing.id)?.done||false):false;
   }
-
-  const scope = editing.type === "task" ? "tasks" : editing.type === "class" ? "classes" : "events";
-  const arr = editing.type === "task" ? data.tasks : editing.type === "class" ? data.classes : data.events;
-  const idx = arr.findIndex(x => x.id === obj.id);
-  if (idx >= 0) arr[idx] = obj;
-  else arr.push(obj);
-
+  const arr=editing.type==="task"?data.tasks:editing.type==="class"?data.classes:data.events;
+  const i=arr.findIndex(x=>x.id===obj.id);
+  if(i>=0)arr[i]=obj; else arr.push(obj);
   closeModal("editorModal");
-  saveData(0, scope);
+  saveData(true);
   renderAll();
   toast("已儲存");
 };
 
-$("semStartInput").addEventListener("change", syncWeeksFromDates);
-$("semEndInput").addEventListener("change", syncWeeksFromDates);
-$("semWeeksInput").addEventListener("input", () => {
-  const w = Number($("semWeeksInput").value);
-  const s = parseLocalDate($("semStartInput").value);
-  if (!s || !w || w < 1) return;
-  const e = new Date(s.getTime());
-  e.setDate(e.getDate() + w * 7 - 1);
-  $("semEndInput").value = toLocalISO(e);
-  syncWeeksFromDates();
+function closeModal(id){
+  $(id)?.classList.remove("open");
+  if(id==="editorModal")resetDeleteBtn();
+  if(id==="accountModal")resetPendingAvatar();
+}
+
+// 點擊彈窗背景或按下 Esc 關閉視窗
+["editorModal","accountModal"].forEach(id=>{
+  $(id)?.addEventListener("click",e=>{
+    if(e.target===$(id))closeModal(id);
+  });
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    closeModal("editorModal");
+    closeModal("accountModal");
+  }
 });
 
-$("semesterForm").onsubmit = e => {
-  e.preventDefault();
-  const start = $("semStartInput").value;
-  const end = $("semEndInput").value;
-  const s = parseLocalDate(start);
-  const ed = parseLocalDate(end);
-  if (!s || !ed || ed < s) {
-    toast("結束日期必須晚於或等於開始日期");
-    return;
-  }
-  const prevCleared = (data.semester && data.semester.end === end) ? (data.semester.clearedForEnd || "") : "";
-  data.semester = { start, end, clearedForEnd: prevCleared };
-  syncSelectedWeekToCurrent(true);
-  closeModal("semesterModal");
-  const cleared = checkSemesterExpiry(false);
-  saveData(0, cleared ? ["classes", "semester"] : "semester");
-  renderAll();
-  toast("學期設定已儲存");
-};
+// 外觀與設定事件綁定
+["customBg","customSurface","customText","customAccent"].forEach(id=>{
+  $(id)?.addEventListener("input",e=>{
+    if(!data.settings)data.settings={...defaultData.settings};
+    const c=data.settings.custom||(data.settings.custom={});
+    const key={customBg:"bg",customSurface:"surface",customText:"text",customAccent:"accent"}[id];
+    c[key]=e.target.value;
+    applySettings(true);
+    saveData(false);
+  });
+});
+$("motionSelect")?.addEventListener("change",e=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.motion=e.target.value;
+  applySettings(true);
+  saveData(true);
+});
+$("resetColors")?.addEventListener("click",()=>{
+  if(!data.settings)data.settings={...defaultData.settings};
+  data.settings.custom=null;
+  applySettings();
+  saveData(true);
+  toast("已重設為所選主題");
+});
 
-// 主題與顏色設定
-[["customBg", "bg"], ["customSurface", "surface"], ["customText", "text"], ["customAccent", "accent"]].forEach(([id, key]) => {
-  $(id).addEventListener("input", () => {
-    const c = data.settings.custom || (data.settings.custom = {});
-    c[key] = $(id).value;
-    applySettings();
-    saveData(180, "settings");
+// 待辦篩選頁籤
+document.querySelectorAll("[data-taskfilter]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    taskFilter=btn.dataset.taskfilter;
+    document.querySelectorAll("[data-taskfilter]").forEach(x=>x.classList.toggle("active",x===btn));
+    renderTasks();
   });
 });
 
-$("motionSelect").onchange = e => {
-  data.settings.motion = e.target.value;
-  applySettings();
-  saveData(0, "settings");
-};
-
-$("resetColors").onclick = () => {
-  data.settings.custom = null;
-  applySettings();
-  saveData(0, "settings");
-  toast("已重設為所選主題顏色");
-};
-
-// 個人帳號與頭像上傳（先顯示檔名，按儲存資料才更新右上角頭像）
-$("accountBtn").onclick = () => {
-  pendingAvatar = null;
-  avatarReadyPromise = null;
-  $("nickname").value = (data.profile && data.profile.nickname) || "";
-  $("accountEmail").textContent = (currentUser && currentUser.email) || optimisticEmail || "";
-  const fileInput = $("avatarFile");
-  if (fileInput) fileInput.value = "";
-  const fn = $("avatarFileName");
-  if (fn) {
-    fn.textContent = "尚未選擇新檔案";
-    fn.title = "";
-    fn.classList.remove("has-file");
-  }
+// 右上角個人帳號與頭像（先顯示檔名，按「儲存資料」才更新頭像）
+$("accountBtn").addEventListener("click",()=>{
+  $("nickname").value=data?.profile?.nickname||"";
+  $("accountEmail").textContent=currentUser?.email||"";
+  resetPendingAvatar();
   $("accountModal").classList.add("open");
-};
+});
 
-$("avatarPickBtn").onclick = () => {
-  const fileInput = $("avatarFile");
-  if (fileInput) fileInput.click();
-};
+$("avatarPickBtn")?.addEventListener("click",()=>$("avatarFile")?.click());
 
-$("avatarFile").onchange = e => {
-  const f = e.target.files && e.target.files[0];
-  const fn = $("avatarFileName");
-  if (!f) {
-    pendingAvatar = null;
-    avatarReadyPromise = null;
-    if (fn) {
-      fn.textContent = "尚未選擇新檔案";
-      fn.title = "";
-      fn.classList.remove("has-file");
-    }
-    return;
-  }
-  if (f.size > 3 * 1024 * 1024) {
+$("avatarFile").addEventListener("change",e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+  if(f.size>3*1024*1024){
     toast("圖片請小於 3 MB");
-    e.target.value = "";
-    pendingAvatar = null;
-    avatarReadyPromise = null;
-    if (fn) {
-      fn.textContent = "尚未選擇新檔案";
-      fn.title = "";
-      fn.classList.remove("has-file");
-    }
+    e.target.value="";
     return;
   }
-  if (fn) {
-    fn.textContent = f.name;
-    fn.title = f.name;
-    fn.classList.add("has-file");
+  if(f.type&&!f.type.startsWith("image/")){
+    toast("請選擇圖片檔案");
+    e.target.value="";
+    return;
   }
-
-  avatarReadyPromise = new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 256 / Math.max(img.width, img.height));
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingAvatar = canvas.toDataURL("image/jpeg", 0.75);
-        } catch (_) {
-          pendingAvatar = null;
-          toast("圖片處理失敗，請改選其他圖片");
-        }
-        resolve(pendingAvatar);
-      };
-      img.onerror = () => {
-        pendingAvatar = null;
-        toast("圖片讀取失敗，請改選其他圖片");
-        if (fn) {
-          fn.textContent = "尚未選擇新檔案";
-          fn.title = "";
-          fn.classList.remove("has-file");
-        }
+  const seq=++avatarSelectSeq;
+  pendingAvatarDataUrl=null;
+  const nameEl=$("avatarFileName");
+  if(nameEl){
+    nameEl.textContent=f.name;
+    nameEl.classList.add("selected");
+    nameEl.title=f.name;
+  }
+  avatarProcessingPromise=new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onerror=()=>{
+      if(seq===avatarSelectSeq){resetPendingAvatar();toast("讀取圖片失敗，請重新選擇");}
+      resolve(null);
+    };
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>{
+        if(seq===avatarSelectSeq){resetPendingAvatar();toast("無法解析此圖片檔案");}
         resolve(null);
       };
-      img.src = reader.result;
-    };
-    reader.onerror = () => {
-      pendingAvatar = null;
-      toast("圖片讀取失敗，請重試");
-      resolve(null);
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const scale=Math.min(1,256/Math.max(img.width,img.height));
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        const url=c.toDataURL("image/jpeg",.75);
+        if(seq===avatarSelectSeq){
+          pendingAvatarDataUrl=url;
+        }
+        resolve(url);
+      };
+      img.src=reader.result;
     };
     reader.readAsDataURL(f);
   });
-};
+});
 
-$("saveAccount").onclick = async () => {
-  if (avatarReadyPromise) {
-    try { await avatarReadyPromise; } catch (_) {}
+$("saveAccount").addEventListener("click",async()=>{
+  const saveBtn=$("saveAccount");
+  if(saveBtn)saveBtn.disabled=true;
+  try{
+    if(avatarProcessingPromise){
+      await avatarProcessingPromise;
+    }
+    if(!data.profile)data.profile={nickname:"",avatar:""};
+    data.profile.nickname=$("nickname").value.trim();
+    const updatedAvatar=Boolean(pendingAvatarDataUrl);
+    if(pendingAvatarDataUrl){
+      data.profile.avatar=pendingAvatarDataUrl;
+      renderAvatarBtn();
+    }
+    saveData(true);
+    closeModal("accountModal");
+    toast(updatedAvatar?"個人資料與頭像已更新":"個人資料已儲存");
+  }finally{
+    if(saveBtn)saveBtn.disabled=false;
   }
-  data.profile = data.profile || {};
-  data.profile.nickname = $("nickname").value.trim();
-  if (pendingAvatar) {
-    data.profile.avatar = pendingAvatar;
-  }
-  updateAccountButton();
-  saveData(0, "profile");
+});
+
+$("logoutBtn").addEventListener("click",()=>{
   closeModal("accountModal");
-  toast("個人資料已儲存");
-};
-
-document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-  backdrop.addEventListener("click", e => {
-    if (e.target === backdrop) closeModal(backdrop.id);
-  });
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    document.querySelectorAll(".modal-backdrop.open").forEach(m => closeModal(m.id));
-  }
+  auth.signOut();
 });
 
-// 同步異常提示列按鈕
-$("dismissSyncBtn").onclick = hideSyncError;
-$("retrySyncBtn").onclick = () => {
-  if (!currentUser) return;
-  hideSyncError();
-  startSync(currentUser);
-  toast("正在重新連線同步…");
-};
-
-// 登入／註冊事件
-function authError(e) {
-  return ({
-    "auth/invalid-email": "電子郵件格式不正確。",
-    "auth/user-not-found": "找不到此帳號。",
-    "auth/wrong-password": "密碼不正確。",
-    "auth/email-already-in-use": "這個電子郵件已經註冊過了。",
-    "auth/weak-password": "密碼至少需要 6 個字元。",
-    "auth/invalid-credential": "帳號或密碼不正確。",
-    "auth/too-many-requests": "嘗試次數過多，請稍後再試。"
-  }[e && e.code] || (e && e.message) || "登入失敗，請稍後再試。");
+// 雲端資料正規化與同步
+function toList(v){
+  if(Array.isArray(v))return v.filter(Boolean);
+  if(v&&typeof v==="object")return Object.values(v).filter(Boolean);
+  return [];
+}
+function normalizeRemote(remote){
+  const safe=remote&&typeof remote==="object"?remote:{};
+  const ts=safe.updatedAt&&typeof safe.updatedAt==="object"&&typeof safe.updatedAt.toMillis==="function"
+    ? safe.updatedAt.toMillis()
+    : Number(safe.updatedAt||0);
+  return {
+    ...cloneDefault(),
+    ...safe,
+    tasks:toList(safe.tasks),
+    classes:toList(safe.classes),
+    events:toList(safe.events),
+    profile:{...defaultData.profile,...(safe.profile||{})},
+    settings:{...defaultData.settings,...(safe.settings||{})},
+    updatedAt:ts
+  };
 }
 
-$("authForm").onsubmit = e => {
-  e.preventDefault();
-  const email = $("authEmail").value.trim();
-  const pwd = $("authPassword").value;
-  if (!email || !pwd) {
-    $("authMessage").textContent = "請輸入電子郵件與密碼。";
+async function writeToCloud(uid,snapshot){
+  const payload={...snapshot,updatedAt:Date.now()};
+  if(storageBackend==="rtdb"){
+    await rtdb.ref(`users/${uid}/planner/main`).set(payload);
     return;
   }
-  $("authMessage").textContent = "正在登入…";
-  auth.signInWithEmailAndPassword(email, pwd)
-    .catch(err => { $("authMessage").textContent = authError(err); });
-};
-
-$("logoutBtn").onclick = () => {
-  closeModal("accountModal");
-  clearLastUser();
-  auth.signOut();
-};
-
-$("registerBtn").onclick = () => {
-  const email = $("authEmail").value.trim();
-  const pwd = $("authPassword").value;
-  if (!email || pwd.length < 6) {
-    $("authMessage").textContent = "請輸入正確的電子郵件與至少 6 個字元的密碼。";
-    return;
+  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 寫入逾時"}),5000));
+  try{
+    await Promise.race([
+      docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),
+      timeout
+    ]);
+  }catch(e){
+    const code=String(e?.code||"");
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+      await rtdb.ref(`users/${uid}/planner/main`).set(payload);
+      storageBackend="rtdb";
+      return;
+    }
+    throw e;
   }
-  $("authMessage").textContent = "正在建立帳號…";
-  auth.createUserWithEmailAndPassword(email, pwd)
-    .catch(err => { $("authMessage").textContent = authError(err); });
-};
+}
 
-// =========================================
-// 9. Lifecycle & Auth Listener
-// =========================================
-updateHeaderDate();
-renderNav();
+async function flushSave(uid,snapshot,ver){
+  if(!currentUser||currentUser.uid!==uid)return;
+  pendingWrites++;
+  try{
+    await writeToCloud(uid,snapshot);
+    if(ver===localVersion)setLocalDirty(uid,false);
+    cloudReady=true;
+    hideSyncError();
+  }catch(e){
+    console.error("Cloud save failed:",e);
+    showSyncError(e,storageBackend);
+  }finally{
+    pendingWrites=Math.max(0,pendingWrites-1);
+  }
+}
 
-const cachedLastUser = readLastUser();
-if (cachedLastUser) {
-  const pref = readPreferredBackend(cachedLastUser.uid);
-  if (pref === "firestore") loadFirestoreSdk().catch(() => {});
-  const cachedData = readLocalCache(cachedLastUser.uid);
-  if (cachedData) {
-    try { rtdb.goOnline(); } catch (_) {}
-    optimisticUid = cachedLastUser.uid;
-    optimisticEmail = cachedLastUser.email || "";
-    bootedUid = cachedLastUser.uid;
-    data = normalizeRemote(cachedData);
-    ensureLegacyClassesTagged(false);
-    checkSemesterExpiry(false);
-    syncSelectedWeekToCurrent(true);
-    $("authScreen").style.display = "none";
-    $("mainApp").style.display = "block";
+function saveData(immediate=false){
+  if(!currentUser)return;
+  localVersion++;
+  data.updatedAt=Date.now();
+  const ver=localVersion;
+  const uid=currentUser.uid;
+  const snapshot=JSON.parse(JSON.stringify(data));
+  writeLocalCache(uid,snapshot);
+  setLocalDirty(uid,true);
+
+  clearTimeout(saveTimer);
+  if(immediate){
+    flushSave(uid,snapshot,ver);
+  }else{
+    saveTimer=setTimeout(()=>flushSave(uid,snapshot,ver),250);
+  }
+}
+
+function connectRealtimeDb(uid,cached,startLocalVer,prevErr){
+  storageBackend="rtdb";
+  const rtdbRef=rtdb.ref(`users/${uid}/planner/main`);
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Realtime Database 連線逾時"}),6000));
+  Promise.race([rtdbRef.once("value"),timeout]).then(async snap=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+    if(snap.exists()&&!localChanged){
+      data=normalizeRemote(snap.val());
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
+    }else{
+      const payload=JSON.parse(JSON.stringify(data));
+      payload.updatedAt=Date.now();
+      await rtdbRef.set(payload);
+      data.updatedAt=payload.updatedAt;
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
+    }
+    cloudReady=true;
+    hideSyncError();
     applySettings();
     renderAll();
-  }
-}
 
-auth.onAuthStateChanged(user => {
-  if (user) {
-    $("authScreen").style.display = "none";
-    $("mainApp").style.display = "block";
-    startSync(user);
-  } else {
-    if (typeof unsubscribe === "function") { unsubscribe(); unsubscribe = null; }
-    clearTimeout(saveDebounceTimer);
-    clearLastUser();
-    currentUser = null;
-    optimisticUid = null;
-    optimisticEmail = "";
-    bootedUid = null;
-    localVersion = 0;
-    pendingWrites = 0;
-    selectedWeek = null;
-    storageBackend = "rtdb";
-    cloudReady = false;
-    cloudHasFullDoc = false;
-    dirtyScopes.clear();
-    data = cloneDefault();
-    hideSyncError();
-    updateAccountButton();
-    $("mainApp").style.display = "none";
-    $("authScreen").style.display = "block";
-    $("authMessage").textContent = "使用電子郵件與密碼登入。你的資料會保存在個人帳號中。";
-  }
-});
-
-window.addEventListener("online", () => {
-  toast("網路已連線");
-  if (currentUser) startSync(currentUser);
-});
-window.addEventListener("pageshow", () => {
-  updateHeaderDate();
-  if (currentUser) {
-    checkSemesterExpiry(true);
-    renderNav();
-  }
-});
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && currentUser) {
-    updateHeaderDate();
-    try { rtdb.goOnline(); } catch (_) {}
-    if (checkSemesterExpiry(true)) renderAll();
-  }
-});
-setInterval(() => {
-  updateHeaderDate();
-  if (currentUser && checkSemesterExpiry(true)) renderAll();
-}, 3600000);
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(err => console.warn("SW register error:", err));
+    const onVal=s=>{
+      if(!currentUser||currentUser.uid!==uid||!s.exists()||pendingWrites>0||isLocalDirty(uid))return;
+      const remote=normalizeRemote(s.val());
+      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+      data=remote;
+      writeLocalCache(uid,data);
+      cloudReady=true;
+      hideSyncError();
+      applySettings();
+      renderAll();
+    };
+    const onErr=err=>{
+      console.error("RTDB listener error:",err);
+      showSyncError(err,"rtdb");
+    };
+    rtdbRef.on("value",onVal,onErr);
+    unsubscribe=()=>rtdbRef.off("value",onVal);
+  }).catch(err=>{
+    console.error("RTDB init error:",err,prevErr);
+    applySettings();
+    renderAll();
+    showSyncError(err,"rtdb");
   });
 }
+
+function startSync(user){
+  if(typeof unsubscribe==="function"){unsubscribe();unsubscribe=null;}
+  currentUser=user;
+  storageBackend="firestore";
+  cloudReady=false;
+  const uid=user.uid;
+  const cached=readLocalCache(uid);
+  if(cached){
+    data=normalizeRemote(cached);
+  }else{
+    data=cloneDefault();
+  }
+  // 無論雲端是否連線成功，先立即套用設定並渲染畫面
+  applySettings();
+  renderAll();
+
+  const startLocalVer=localVersion;
+  const docRef=db.collection("users").doc(uid).collection("planner").doc("main");
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:"unavailable",message:"Firestore 連線逾時"}),4500));
+  Promise.race([docRef.get(),timeout]).then(async snap=>{
+    if(!currentUser||currentUser.uid!==uid)return;
+    const localChanged=localVersion>startLocalVer||isLocalDirty(uid);
+    if(snap.exists&&!localChanged){
+      data=normalizeRemote(snap.data());
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
+    }else{
+      const payload=JSON.parse(JSON.stringify(data));
+      payload.updatedAt=Date.now();
+      await docRef.set({...payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      data.updatedAt=payload.updatedAt;
+      writeLocalCache(uid,data);
+      setLocalDirty(uid,false);
+    }
+    cloudReady=true;
+    hideSyncError();
+    applySettings();
+    renderAll();
+
+    unsubscribe=docRef.onSnapshot(s=>{
+      if(!currentUser||currentUser.uid!==uid||!s.exists)return;
+      if(s.metadata&&s.metadata.hasPendingWrites)return;
+      if(pendingWrites>0||isLocalDirty(uid))return;
+      const remote=normalizeRemote(s.data());
+      if(remote.updatedAt&&data.updatedAt&&remote.updatedAt<=data.updatedAt)return;
+      data=remote;
+      writeLocalCache(uid,data);
+      cloudReady=true;
+      hideSyncError();
+      applySettings();
+      renderAll();
+    },err=>{
+      console.error("Firestore listener error:",err);
+      showSyncError(err,"firestore");
+    });
+  }).catch(e=>{
+    const code=String(e?.code||"");
+    if(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="permission-denied"){
+      connectRealtimeDb(uid,cached,startLocalVer,e);
+      return;
+    }
+    console.error("Firestore init error:",e);
+    applySettings();
+    renderAll();
+    showSyncError(e,"firestore");
+  });
+}
+
+$("retrySyncBtn").onclick=()=>{
+  if(currentUser){
+    toast("正在重新連線…");
+    startSync(currentUser);
+  }
+};
+
+$("loginBtn").onclick=()=>auth.signInWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+$("registerBtn").onclick=()=>auth.createUserWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value).catch(e=>$("authMessage").textContent=authError(e));
+function authError(e){
+  return ({
+    "auth/invalid-email":"電子郵件格式不正確。",
+    "auth/user-not-found":"找不到此帳號。",
+    "auth/wrong-password":"密碼不正確。",
+    "auth/email-already-in-use":"這個電子郵件已註冊。",
+    "auth/weak-password":"密碼至少需要 6 個字元。",
+    "auth/invalid-credential":"帳號或密碼不正確。"
+  }[e.code]||e.message);
+}
+
+updateHeaderDate();
+window.addEventListener("pageshow",()=>{updateHeaderDate();if(currentUser)renderNav();});
+auth.onAuthStateChanged(user=>{
+  if(user){
+    $("authScreen").style.display="none";
+    $("mainApp").style.display="block";
+    renderNav();
+    updateHeaderDate();
+    startSync(user);
+  }else{
+    if(typeof unsubscribe==="function")unsubscribe();
+    unsubscribe=null;
+    currentUser=null;
+    cloudReady=false;
+    data=cloneDefault();
+    renderAvatarBtn();
+    hideSyncError();
+    $("mainApp").style.display="none";
+    $("authScreen").style.display="block";
+  }
+});
+window.addEventListener("online",()=>{toast("網路已連線");if(currentUser)startSync(currentUser);});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(console.warn));
 </script>
 </body>
 </html>
